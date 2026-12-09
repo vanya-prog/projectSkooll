@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SchoolSafe — ВНЛВОР</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cosafe: {
+              bg: '#0c1421',
+              card: '#182436',
+              cardHover: '#202f45',
+              border: '#27384f',
+              accent: '#0284c7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0c1421;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.99); opacity: 0.96; }
+      50% { transform: scale(1.008); opacity: 0.84; }
+      100% { transform: scale(0.99); opacity: 0.96; }
+    }
+    .pulse-alarm {
+      animation: pulse-ring 1.8s infinite ease-in-out;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c1421;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27384f;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0c1421] text-slate-100">
+
+  <!-- TOP HEADER -->
+  <header class="bg-[#0f1a2c] border-b border-[#1f2d42] sticky top-0 z-40 shadow-lg select-none">
+    <div class="max-w-md md:max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <button id="navBackBtn" type="button" onclick="navigateTo('home')" class="hidden p-2 rounded-xl bg-[#182436] hover:bg-[#22334a] text-amber-400 transition" title="Назад">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </button>
+        <div id="homeStatusBadge" class="flex items-center space-x-2">
+          <span id="systemLiveDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="systemLiveText" class="text-xs font-semibold text-emerald-400 hidden sm:inline" data-i18n="system_online">ВНЛВОР ОНЛАЙН</span>
+        </div>
+      </div>
+
+      <button type="button" onclick="navigateTo('home')" class="cursor-pointer flex items-center space-x-2">
+        <div class="w-9 h-10 rounded-lg bg-gradient-to-b from-sky-500 to-indigo-700 flex items-center justify-center shadow-md shadow-sky-500/20 border border-sky-400/40">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 4.14-2.73 7.97-6 9-3.27-1.03-6-4.86-6-9V6.43l6-2.25z"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block text-left">
+          <p class="text-xs font-black tracking-wide text-white leading-none">ВНЛВОР</p>
+          <p class="text-[10px] text-sky-400 font-medium">SchoolSafe</p>
+        </div>
+      </button>
+
+      <div class="flex items-center space-x-2">
+        <button type="button" onclick="toggleAudioMute()" id="headerSoundBtn" class="p-2 rounded-xl bg-[#182436] hover:bg-[#202f45] text-slate-300 transition" title="Звук">
+          <svg id="headerSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="headerSoundOff" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+        <button type="button" onclick="openDrawerMenu()" id="hamburgerBtn" class="p-2.5 rounded-xl bg-[#182436] hover:bg-[#22334a] text-white border border-[#27384f] transition" title="Меню">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACTIVE ALARM WARNING BAR -->
+  <div id="activeAlarmBanner" class="hidden bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white shadow-xl border-b-2 border-red-900 pulse-alarm">
+    <div class="max-w-md md:max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-3">
+        <span class="w-3 h-3 rounded-full bg-white animate-ping flex-shrink-0"></span>
+        <div>
+          <p id="alarmBannerTitle" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">🚨 АКТИВОВАНО СИГНАЛ ТРИВОГИ</p>
+          <p id="alarmBannerSub" class="text-[11px] opacity-90" data-i18n="alarm_banner_sub">ВНЛВОР: Дотримуйтесь інструкцій безпеки</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 flex-shrink-0">
+        <span id="alarmDuration" class="text-xs font-mono bg-black/40 px-2 py-1 rounded text-amber-300 font-bold">00:00</span>
+        <button id="resolveAlarmBtn" type="button" onclick="resolveAlarm()" class="px-3 py-1 bg-white text-red-700 rounded-lg text-xs font-bold hover:bg-red-50 transition shadow" data-i18n="alarm_resolve">
+          Відбій
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN VIEWPORT CONTAINER -->
+  <main class="flex-1 max-w-md md:max-w-3xl w-full mx-auto p-4 sm:p-6 pb-16 space-y-4">
+
+    <!-- VIEW 1: HOME GRID MENU -->
+    <div id="view-home" class="view-panel space-y-4">
+
+      <!-- COLLAPSED ROLL CALL BAR -->
+      <div id="collapsedRollCallBar" class="hidden px-4 py-2.5 rounded-2xl bg-sky-950/80 border border-sky-500/50 flex items-center justify-between text-xs">
+        <div class="flex items-center space-x-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping flex-shrink-0"></span>
+          <span class="font-bold text-sky-100 truncate" data-i18n="rollcall_active_short">Триває перекличка ВНЛВОР</span>
+          <span id="collapsedStatusBadge" class="text-emerald-400 font-semibold flex-shrink-0"></span>
+        </div>
+        <button type="button" onclick="setRollCallCollapsed(false)" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition flex-shrink-0" data-i18n="expand_btn">
+          Розгорнути
+        </button>
+      </div>
+
+      <!-- INTERACTIVE ROLL CALL CARD (ONLY ON HOME WHEN ACTIVE) -->
+      <div id="liveRollCallBanner" class="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-sky-900 via-indigo-900 to-slate-900 border-2 border-sky-400 shadow-xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping flex-shrink-0"></span>
+            <h3 class="font-black text-sm sm:text-base text-white tracking-wide uppercase truncate" data-i18n="rollcall_title">📋 ТРИВАЄ ПЕРЕКЛИЧКА ВНЛВОР</h3>
+          </div>
+          <div class="flex items-center space-x-1.5 flex-shrink-0">
+            <span id="rollCallTargetBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/30 text-sky-200 border border-sky-400/50 font-bold">Усі групи</span>
+            <button id="endRollCallBtn" type="button" onclick="endRollCall()" class="hidden px-2 py-0.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[10px] text-slate-200 font-semibold border border-slate-600 transition" data-i18n="rollcall_end">
+              Завершити
+            </button>
+            <button type="button" onclick="setRollCallCollapsed(true)" class="p-1 rounded-lg text-sky-200 hover:text-white hover:bg-white/10 transition" title="Згорнути">✕</button>
+          </div>
+        </div>
+
+        <p class="text-xs text-sky-100 leading-relaxed" data-i18n="rollcall_desc">
+          Підтвердіть свій стан у системі ліцею. Натисніть відповідну кнопку:
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 select-none">
+          <button type="button" onclick="handleUserSelfAttendance(true)" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center space-x-2 border border-emerald-400/40">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <span data-i18n="btn_present">Я ПРИСУТНІЙ</span>
+          </button>
+
+          <button type="button" onclick="openAbsentReasonModal({ kind: 'self' })" class="py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-700 to-red-700 hover:from-rose-600 hover:to-red-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-rose-700/30 active:scale-95 transition flex items-center justify-center space-x-2 border border-rose-500/40">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+            <span data-i18n="btn_absent">Я НЕ ПРИСУТНІЙ</span>
+          </button>
+        </div>
+
+        <div id="myCurrentStatusLabel" class="pt-1 text-[11px] text-sky-200 flex items-center justify-between gap-2">
+          <span><span data-i18n="your_status">Ваш поточний статус:</span> <strong id="myStatusText" class="text-emerald-400 font-bold">Очікує підтвердження</strong></span>
+          <span class="text-slate-400 flex-shrink-0">Штаб ЦЗ ВНЛВОР</span>
+        </div>
+      </div>
+
+      <!-- Current User Context Card -->
+      <div class="flex items-center justify-between px-3.5 py-2.5 bg-[#141e2e] rounded-xl border border-[#1f2d42] text-xs gap-2">
+        <div class="flex items-center space-x-2 min-w-0">
+          <div class="w-2.5 h-2.5 rounded-full bg-sky-400 flex-shrink-0"></div>
+          <span class="text-slate-400 flex-shrink-0" data-i18n="logged_as">Користувач:</span>
+          <span id="homeUserLabel" class="font-bold text-slate-100 truncate">Лозовська І.М. (Директор)</span>
+        </div>
+        <button type="button" onclick="openDrawerMenu()" class="text-sky-400 hover:text-sky-300 font-semibold underline text-[11px] flex-shrink-0" data-i18n="change_user">Змінити роль</button>
+      </div>
+
+      <!-- Adaptive Home Action Grid -->
+      <div id="homeMenuGrid" class="grid grid-cols-3 gap-3 sm:gap-4 select-none">
+
+        <button id="menuBtn-chat" type="button" onclick="navigateTo('chat')" class="relative flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#182436] hover:bg-[#202f45] active:scale-95 border border-[#22334a] shadow-sm transition group">
+          <span id="chatUnreadBadge" class="hidden absolute top-2.5 right-3 min-w-[20px] h-5 px-1 rounded-full bg-red-600 text-white font-bold text-[10px] flex items-center justify-center">0</span>
+          <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 group-hover:text-sky-400 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold text-slate-200 text-center leading-tight" data-i18n="menu_chat">Чат ВНЛВОР</span>
+        </button>
+
+        <button id="menuBtn-im_ok" type="button" onclick="handleUserSelfAttendance(true)" class="relative flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-900/70 via-emerald-950/80 to-[#142621] hover:from-emerald-800/80 hover:to-emerald-950 active:scale-95 border-2 border-emerald-500/80 shadow-lg shadow-emerald-500/20 transition group">
+          <span id="imOkStatusDot" class="absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 group-hover:scale-110 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-extrabold text-emerald-300 text-center leading-tight" data-i18n="menu_im_ok">Я в безпеці</span>
+          <span id="imOkSubLabel" class="text-[10px] text-emerald-400/90 font-semibold mt-0.5">Статус OK</span>
+        </button>
+
+        <button id="menuBtn-contacts" type="button" onclick="navigateTo('contacts')" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#182436] hover:bg-[#202f45] active:scale-95 border border-[#22334a] shadow-sm transition group">
+          <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 group-hover:text-sky-400 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold text-slate-200 text-center leading-tight" data-i18n="menu_call">Екстрений виклик</span>
+        </button>
+
+        <button id="menuBtn-rollcall" type="button" onclick="handleRollCallClick()" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#182436] hover:bg-[#202f45] active:scale-95 border border-sky-500/40 shadow-sm transition group">
+          <div class="w-10 h-10 rounded-xl bg-sky-950/60 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:scale-110 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+            </svg>
+          </div>
+          <span class="text-xs sm:text-sm font-bold text-sky-300 text-center leading-tight" data-i18n="menu_rollcall">Перекличка</span>
+        </button>
+
+        <button id="menuBtn-map" type="button" onclick="navigateTo('map')" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#182436] hover:bg-[#202f45] active:scale-95 border border-[#22334a] shadow-sm transition group">
+          <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 group-hover:text-sky-400 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold text-slate-200 text-center leading-tight" data-i18n="menu_map">Схема ВНЛВОР</span>
+        </button>
+
+        <button id="menuBtn-broadcast" type="button" onclick="sendBroadcastPrompt()" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#182436] hover:bg-[#202f45] active:scale-95 border border-[#22334a] shadow-sm transition group">
+          <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 group-hover:text-sky-400 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold text-slate-200 text-center leading-tight" data-i18n="menu_broadcast">Сповіщення</span>
+        </button>
+
+        <button id="menuBtn-dashboard" type="button" onclick="navigateTo('dashboard')" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#182436] hover:bg-[#202f45] active:scale-95 border border-[#22334a] shadow-sm transition group">
+          <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 group-hover:text-sky-400 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold text-slate-200 text-center leading-tight" data-i18n="menu_status">Обстановка</span>
+        </button>
+
+        <button id="menuBtn-log" type="button" onclick="exportAuditReport()" class="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl bg-[#182436] hover:bg-[#202f45] active:scale-95 border border-[#22334a] shadow-sm transition group">
+          <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300 group-hover:text-sky-400 mb-2 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold text-slate-200 text-center leading-tight" data-i18n="menu_log">Журнал / Звіт</span>
+        </button>
+
+        <button id="menuBtn-alarm" type="button" onclick="navigateTo('alarm')" class="col-span-3 flex items-center justify-center space-x-3 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 active:scale-95 shadow-lg shadow-red-600/30 border border-red-400/50 transition">
+          <div class="w-10 h-10 rounded-xl bg-black/20 flex items-center justify-center text-white">
+            <svg class="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          </div>
+          <div class="text-left">
+            <span class="text-base sm:text-lg font-black tracking-wider uppercase text-white block" data-i18n="menu_alarm_btn">ТРИВОГА (Larm)</span>
+            <span class="text-[11px] text-red-100 font-medium block" data-i18n="menu_alarm_sub">Надіслати сигнал тривоги</span>
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- VIEW 2: SEND ALARM -->
+    <div id="view-alarm" class="view-panel hidden space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-3">
+          <button type="button" onclick="navigateTo('home')" class="p-2 rounded-xl bg-[#182436] text-amber-400 hover:bg-[#202f45] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <h2 class="text-lg font-bold text-white tracking-wide" data-i18n="alarm_screen_title">Надіслати тривогу</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded bg-red-950/80 text-red-400 border border-red-800 font-semibold">1-Click Alarm</span>
+      </div>
+
+      <p class="text-xs text-slate-400" data-i18n="alarm_screen_desc">Оберіть категорію для миттєвої активації сповіщення по ліцею:</p>
+
+      <div class="space-y-3 pt-1 select-none">
+        <button type="button" onclick="triggerSpecificAlarm('security_threat', 'Екстрена загроза безпеці (Локдаун)', 'red')" class="w-full p-4 sm:p-5 rounded-2xl bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-md active:scale-[0.98] transition flex items-center justify-between font-bold text-left">
+          <span class="text-base sm:text-lg tracking-wide">Екстрена безпекова загроза</span>
+          <span class="p-2 bg-black/10 rounded-xl"><svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></span>
+        </button>
+
+        <button type="button" onclick="triggerSpecificAlarm('conflict_threat', 'Конфлікт / Пряма загроза', 'red')" class="w-full p-4 sm:p-5 rounded-2xl bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-md active:scale-[0.98] transition flex items-center justify-between font-bold text-left">
+          <span class="text-base sm:text-lg tracking-wide">Конфліктна ситуація / Загроза</span>
+          <span class="p-2 bg-black/10 rounded-xl"><svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>
+        </button>
+
+        <button type="button" onclick="triggerSpecificAlarm('unauthorized', 'Стороння підозріла особа', 'orange')" class="w-full p-4 sm:p-5 rounded-2xl bg-[#f59e0b] hover:bg-[#d97706] text-white shadow-md active:scale-[0.98] transition flex items-center justify-between font-bold text-left">
+          <span class="text-base sm:text-lg tracking-wide">Стороння особа в корпусі</span>
+          <span class="p-2 bg-black/10 rounded-xl"><svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></span>
+        </button>
+
+        <button type="button" onclick="triggerSpecificAlarm('medical', 'Травма / Нещасний випадок', 'yellow')" class="w-full p-4 sm:p-5 rounded-2xl bg-[#eab308] hover:bg-[#ca8a04] text-slate-950 shadow-md active:scale-[0.98] transition flex items-center justify-between font-bold text-left">
+          <span class="text-base sm:text-lg tracking-wide font-extrabold">Травма / Невідкладна медична допомога</span>
+          <span class="p-2 bg-black/10 rounded-xl text-slate-950"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg></span>
+        </button>
+
+        <button type="button" onclick="triggerSpecificAlarm('air_raid', 'Повітряна тривога / Спуск в укриття', 'green')" class="w-full p-4 sm:p-5 rounded-2xl bg-[#22c55e] hover:bg-[#16a34a] text-white shadow-md active:scale-[0.98] transition flex items-center justify-between font-bold text-left">
+          <span class="text-base sm:text-lg tracking-wide">Повітряна тривога / Спуск в укриття</span>
+          <span class="p-2 bg-black/10 rounded-xl"><svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 3: STUDENTS ROLL CALL -->
+    <div id="view-students" class="view-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-3">
+          <button type="button" onclick="navigateTo('home')" class="p-2 rounded-xl bg-[#182436] text-amber-400 hover:bg-[#202f45] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <div>
+            <h2 class="text-lg font-bold text-white"><span data-i18n="class_rollcall_title">Перекличка класу:</span> <span id="currentClassHeader" class="text-sky-400">9-А</span></h2>
+            <p class="text-[11px] text-slate-400">ВНЛВОР • 8 академічних груп</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-1.5">
+          <button type="button" onclick="startClassRollCall()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow">
+            Запустити перекличку
+          </button>
+          <button type="button" onclick="markAllCurrentClassSafe()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow">
+            Усі присутні
+          </button>
+        </div>
+      </div>
+
+      <div id="classSelectorPillsContainer" class="flex items-center space-x-1.5 overflow-x-auto pb-2 no-scrollbar text-xs select-none"></div>
+
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="p-2.5 rounded-xl bg-[#141e2e] border border-[#1f2d42]">
+          <span class="text-slate-400 block text-[10px]">Присутні (У безпеці)</span>
+          <span id="classCountSafe" class="text-lg font-black text-emerald-400">0</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#141e2e] border border-[#1f2d42]">
+          <span class="text-slate-400 block text-[10px]">Не присутні</span>
+          <span id="classCountAbsent" class="text-lg font-black text-rose-400">0</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#141e2e] border border-[#1f2d42]">
+          <span class="text-slate-400 block text-[10px]">Очікують відповіді</span>
+          <span id="classCountPending" class="text-lg font-black text-amber-400">0</span>
+        </div>
+      </div>
+
+      <div class="bg-[#141e2e] rounded-2xl border border-[#1f2d42] overflow-hidden">
+        <div id="studentsListContainer" class="divide-y divide-[#1f2d42]"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: ЧАТ ВНЛВОР -->
+    <div id="view-chat" class="view-panel hidden space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-3">
+          <button type="button" onclick="navigateTo('home')" class="p-2 rounded-xl bg-[#182436] text-amber-400 hover:bg-[#202f45] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="menu_chat">Чат ВНЛВОР</h2>
+            <p id="chatRolePermissionsText" class="text-[10px] text-sky-400">Доступ: Повний контроль</p>
+          </div>
+        </div>
+        <span class="text-[10px] px-2.5 py-1 rounded bg-[#182436] text-slate-300 border border-[#27384f] font-semibold">ВНЛВОР Network</span>
+      </div>
+
+      <div class="p-3 bg-[#141e2e] rounded-2xl border border-[#1f2d42] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center space-x-2 min-w-0">
+          <span class="text-slate-400 font-medium flex-shrink-0" data-i18n="chat_to">Кому написати:</span>
+          <select id="chatRecipientSelect" onchange="renderChatView()" class="max-w-full px-3 py-1.5 bg-[#182436] border border-[#27384f] rounded-xl text-white font-semibold focus:outline-none focus:border-sky-500"></select>
+        </div>
+        <span id="chatRuleBadge" class="text-[11px] text-slate-400 italic flex-shrink-0">Оберіть адресата</span>
+      </div>
+
+      <div id="chatMessages" class="h-96 overflow-y-auto p-3 space-y-2.5 bg-[#0f1826] rounded-2xl border border-[#1f2d42] text-xs"></div>
+
+      <form onsubmit="handleSendChat(event)" class="flex items-center space-x-2">
+        <input type="text" id="chatInput" maxlength="500" placeholder="Введіть повідомлення..." class="flex-1 px-4 py-2.5 bg-[#141e2e] border border-[#27384f] rounded-xl text-xs text-white focus:outline-none focus:border-sky-500">
+        <button type="submit" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1">
+          <span data-i18n="chat_send">Надіслати</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- VIEW 5: TEACHERS ROLL CALL -->
+    <div id="view-teachers" class="view-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-3">
+          <button type="button" onclick="navigateTo('home')" class="p-2 rounded-xl bg-[#182436] text-amber-400 hover:bg-[#202f45] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="teachers_title">Перекличка викладачів</h2>
+            <p class="text-[11px] text-slate-400">Педагогічний колектив ВНЛВОР (<span id="teachersSubtitleCount">32</span>)</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-1.5">
+          <button type="button" onclick="launchTeachersRollCall()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-500 transition shadow">
+            Запустити перекличку
+          </button>
+          <button type="button" onclick="markAllTeachersSafe()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition shadow">
+            Усі присутні
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="p-2.5 rounded-xl bg-[#141e2e] border border-[#1f2d42]">
+          <span class="text-slate-400 block text-[10px]">Присутні</span>
+          <span id="teachersSafeCount" class="text-lg font-black text-emerald-400">0</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#141e2e] border border-[#1f2d42]">
+          <span class="text-slate-400 block text-[10px]">Не присутні</span>
+          <span id="teachersAbsentCount" class="text-lg font-black text-rose-400">0</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#141e2e] border border-[#1f2d42]">
+          <span class="text-slate-400 block text-[10px]">Очікують відповіді</span>
+          <span id="teachersPendingCount" class="text-lg font-black text-amber-400">0</span>
+        </div>
+      </div>
+
+      <div id="teachersListContainer" class="space-y-2"></div>
+    </div>
+
+    <!-- VIEW 6: MAP / FLOOR PLAN -->
+    <div id="view-map" class="view-panel hidden space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-3">
+          <button type="button" onclick="navigateTo('home')" class="p-2 rounded-xl bg-[#182436] text-amber-400 hover:bg-[#202f45] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <div>
+            <h2 class="text-lg font-bold text-white" data-i18n="map_title">Схема кабінетів ВНЛВОР</h2>
+            <p id="currentFloorDescription" class="text-[11px] text-sky-400">1 поверх корпусу ВНЛВОР</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-1 text-xs select-none">
+          <button type="button" onclick="changeFloor(1)" id="mapFloor1" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold transition">1 поверх</button>
+          <button type="button" onclick="changeFloor(2)" id="mapFloor2" class="px-3 py-1.5 rounded-xl bg-[#182436] text-slate-300 transition">2 поверх</button>
+        </div>
+      </div>
+
+      <div id="mapRoomsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+
+    <!-- VIEW 7: EMERGENCY CONTACTS -->
+    <div id="view-contacts" class="view-panel hidden space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-3">
+          <button type="button" onclick="navigateTo('home')" class="p-2 rounded-xl bg-[#182436] text-amber-400 hover:bg-[#202f45] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <h2 class="text-lg font-bold text-white" data-i18n="contacts_title">Екстрені служби та ВНЛВОР</h2>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <a href="tel:112" class="flex items-center justify-between p-3.5 bg-[#141e2e] hover:bg-[#1b273b] border border-[#1f2d42] rounded-2xl transition">
+          <div class="flex items-center space-x-3">
+            <span class="w-10 h-10 rounded-xl bg-red-600 text-white font-black flex items-center justify-center text-sm">112</span>
+            <div><p class="font-bold text-slate-100">Єдиний номер екстреної допомоги</p><p class="text-slate-400 text-[11px]">Поліція, ДСНС, швидка (м. Луцьк)</p></div>
+          </div>
+          <span class="px-3 py-1 bg-red-600 text-white rounded-lg font-bold">Виклик</span>
+        </a>
+
+        <a href="tel:101" class="flex items-center justify-between p-3.5 bg-[#141e2e] hover:bg-[#1b273b] border border-[#1f2d42] rounded-2xl transition">
+          <div class="flex items-center space-x-3">
+            <span class="w-10 h-10 rounded-xl bg-amber-600 text-white font-black flex items-center justify-center text-sm">101</span>
+            <div><p class="font-bold text-slate-100">ДСНС у Волинській області</p><p class="text-slate-400 text-[11px]">Пожежно-рятувальна служба</p></div>
+          </div>
+          <span class="px-3 py-1 bg-amber-600 text-white rounded-lg font-bold">Виклик</span>
+        </a>
+
+        <a href="tel:102" class="flex items-center justify-between p-3.5 bg-[#141e2e] hover:bg-[#1b273b] border border-[#1f2d42] rounded-2xl transition">
+          <div class="flex items-center space-x-3">
+            <span class="w-10 h-10 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-sm">102</span>
+            <div><p class="font-bold text-slate-100">Національна поліція</p><p class="text-slate-400 text-[11px]">Луцьке районне управління поліції</p></div>
+          </div>
+          <span class="px-3 py-1 bg-blue-600 text-white rounded-lg font-bold">Виклик</span>
+        </a>
+
+        <a href="tel:0332246321" class="flex items-center justify-between p-3.5 bg-[#141e2e] hover:bg-[#1b273b] border border-[#1f2d42] rounded-2xl transition">
+          <div class="flex items-center space-x-3">
+            <span class="w-10 h-10 rounded-xl bg-sky-600 text-white font-black flex items-center justify-center text-xs">ВНЛ</span>
+            <div><p class="font-bold text-slate-100">Черговий ВНЛВОР (вул. Селищна, 2-в)</p><p class="text-slate-400 text-[11px]">(0332) 24-63-21, 24-25-47</p></div>
+          </div>
+          <span class="px-3 py-1 bg-sky-600 text-white rounded-lg font-bold">Дзвінок</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- VIEW 8: DASHBOARD -->
+    <div id="view-dashboard" class="view-panel hidden space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-3">
+          <button type="button" onclick="navigateTo('home')" class="p-2 rounded-xl bg-[#182436] text-amber-400 hover:bg-[#202f45] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <h2 class="text-lg font-bold text-white" data-i18n="dashboard_title">Оперативна обстановка ВНЛВОР</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="p-4 rounded-2xl bg-[#141e2e] border border-[#1f2d42]">
+          <p class="text-slate-400">Всього ліцеїстів (8 груп)</p>
+          <p id="dashTotalStudents" class="text-2xl font-black text-white mt-1">0</p>
+          <p id="dashStudentsSafePct" class="text-emerald-400 text-[11px] mt-1">0% у безпеці</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#141e2e] border border-[#1f2d42]">
+          <p class="text-slate-400">Викладачі та персонал</p>
+          <p id="dashTotalTeachers" class="text-2xl font-black text-white mt-1">0</p>
+          <p id="dashTeachersSafe" class="text-sky-400 text-[11px] mt-1">0 на зв'язку</p>
+        </div>
+      </div>
+
+      <div class="bg-[#141e2e] rounded-2xl border border-[#1f2d42] p-4 text-xs space-y-2">
+        <p class="font-bold text-slate-200">Стан академічних груп ВНЛВОР (наживо):</p>
+        <div id="dashClassesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: REASONS FOR ABSENCE -->
+  <div id="absentReasonModal" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#101b2b] border border-[#27384f] rounded-3xl max-w-md w-full p-6 shadow-2xl text-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+          <h3 class="font-bold text-base text-white">Вкажіть причину відсутності</h3>
+        </div>
+        <button type="button" onclick="closeAbsentReasonModal()" class="text-slate-400 hover:text-white text-base">✕</button>
+      </div>
+
+      <p class="text-slate-300">Оберіть поширену причину неможливості бути присутнім на уроці чи в ліцеї:</p>
+
+      <div id="absentReasonsList" class="space-y-2">
+        <button type="button" data-reason="Хворію / за станом здоров'я (довідка)" class="w-full p-3 rounded-xl bg-[#182436] hover:bg-rose-950/60 border border-[#27384f] hover:border-rose-500 text-left flex items-center space-x-3 transition">
+          <span class="text-lg">🏥</span>
+          <div>
+            <p class="font-bold text-white">За станом здоров'я</p>
+            <p class="text-[10px] text-slate-400">Хвороба, лікарняний, звернення до лікаря</p>
+          </div>
+        </button>
+
+        <button type="button" data-reason="Олімпіада / МАН / інтелектуальний конкурс" class="w-full p-3 rounded-xl bg-[#182436] hover:bg-sky-950/60 border border-[#27384f] hover:border-sky-500 text-left flex items-center space-x-3 transition">
+          <span class="text-lg">🏆</span>
+          <div>
+            <p class="font-bold text-white">Олімпіада / Захист МАН / Конкурс</p>
+            <p class="text-[10px] text-slate-400">Участь у наукових чи навчальних змаганнях</p>
+          </div>
+        </button>
+
+        <button type="button" data-reason="Сімейні обставини (заява батьків)" class="w-full p-3 rounded-xl bg-[#182436] hover:bg-indigo-950/60 border border-[#27384f] hover:border-indigo-500 text-left flex items-center space-x-3 transition">
+          <span class="text-lg">🏠</span>
+          <div>
+            <p class="font-bold text-white">Сімейні обставини</p>
+            <p class="text-[10px] text-slate-400">Письмова заява від батьків</p>
+          </div>
+        </button>
+
+        <button type="button" data-reason="Повітряна тривога / безпекова ситуація" class="w-full p-3 rounded-xl bg-[#182436] hover:bg-amber-950/60 border border-[#27384f] hover:border-amber-500 text-left flex items-center space-x-3 transition">
+          <span class="text-lg">⚠️</span>
+          <div>
+            <p class="font-bold text-white">Повітряна тривога / Безпека</p>
+            <p class="text-[10px] text-slate-400">Перебування в найближчому укритті за межами ліцею</p>
+          </div>
+        </button>
+
+        <button type="button" data-reason="Транспорт / запізнення з поважної причини" class="w-full p-3 rounded-xl bg-[#182436] hover:bg-slate-800 border border-[#27384f] text-left flex items-center space-x-3 transition">
+          <span class="text-lg">🚌</span>
+          <div>
+            <p class="font-bold text-white">Транспортні труднощі / Запізнення</p>
+            <p class="text-[10px] text-slate-400">Затримка рейсового транспорту, під'їзд до Луцька</p>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DIRECTOR'S ROLL CALL SELECTION MENU -->
+  <div id="directorRollCallModal" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#101b2b] border border-[#27384f] rounded-3xl max-w-md w-full p-6 shadow-2xl text-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-lg bg-sky-600 flex items-center justify-center text-white font-bold">ЦЗ</div>
+          <h3 class="font-bold text-base text-white">Перекличка ВНЛВОР (Штаб директора)</h3>
+        </div>
+        <button type="button" onclick="closeDirectorRollCallModal()" class="text-slate-400 hover:text-white text-base">✕</button>
+      </div>
+
+      <p class="text-slate-300">Оберіть категорію для переклички:</p>
+
+      <div class="space-y-3">
+        <button type="button" onclick="directorSelectTeachersRollCall()" class="w-full p-4 rounded-2xl bg-[#182436] hover:bg-[#202f45] border border-[#27384f] flex items-center justify-between group transition">
+          <div class="flex items-center space-x-3 text-left">
+            <span class="w-10 h-10 rounded-xl bg-indigo-900/60 text-indigo-300 flex items-center justify-center text-lg">👨‍🏫</span>
+            <div>
+              <p class="font-bold text-sm text-white">Перекличка викладачів</p>
+              <p class="text-[11px] text-slate-400">Перейти до переклички педагогічного колективу</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <div class="p-4 rounded-2xl bg-[#182436] border border-[#27384f] space-y-3">
+          <div class="flex items-center space-x-3 text-left">
+            <span class="w-10 h-10 rounded-xl bg-sky-900/60 text-sky-300 flex items-center justify-center text-lg">🎓</span>
+            <div>
+              <p class="font-bold text-sm text-white">Перекличка учнів</p>
+              <p class="text-[11px] text-slate-400">Оберіть клас ліцею:</p>
+            </div>
+          </div>
+
+          <div id="directorClassButtonsGrid" class="grid grid-cols-4 gap-2 pt-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESET CONFIRMATION -->
+  <div id="resetConfirmModal" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#101b2b] border border-[#27384f] rounded-3xl max-w-sm w-full p-6 shadow-2xl text-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#1f2d42]">
+        <h3 class="font-bold text-base text-white">Скинути тестові дані?</h3>
+        <button type="button" onclick="closeResetConfirmModal()" class="text-slate-400 hover:text-white text-base">✕</button>
+      </div>
+      <p class="text-slate-300 leading-relaxed">
+        Усі локальні зміни (повідомлення чату, статуси переклички, зареєстровані вчителі та налаштування) буде скинуто до початкового стану.
+      </p>
+      <div class="flex items-center justify-end space-x-2 pt-1">
+        <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl bg-[#182436] hover:bg-[#202f45] text-slate-300 font-semibold border border-[#27384f] transition">
+          Скасувати
+        </button>
+        <button type="button" onclick="confirmResetAppData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition shadow">
+          Скинути все
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER / MENU PANEL -->
+  <div id="drawerBackdrop" onclick="closeDrawerMenu()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm transition-opacity"></div>
+
+  <div id="drawerMenu" class="fixed top-0 right-0 bottom-0 z-50 w-80 max-w-[85%] bg-[#0f1826] border-l border-[#1f2d42] shadow-2xl transform translate-x-full pointer-events-none transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-[#1f2d42] flex items-center justify-between">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-sky-600 flex items-center justify-center font-black text-white text-xs">ВНЛ</div>
+        <div>
+          <h3 class="font-bold text-sm text-white">Меню ВНЛВОР</h3>
+          <p class="text-[10px] text-slate-400">SchoolSafe Platform</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeDrawerMenu()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#182436]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-6 text-xs">
+      <!-- SETTINGS -->
+      <div class="space-y-3">
+        <h4 class="font-bold text-[11px] text-sky-400 uppercase tracking-wider flex items-center space-x-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span data-i18n="settings_header">Налаштування</span>
+        </h4>
+
+        <div class="bg-[#141e2e] p-3 rounded-xl border border-[#1f2d42] space-y-2">
+          <label class="block font-semibold text-slate-300 text-[11px]" data-i18n="language_label">Мова інтерфейсу (Language):</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="setLanguage('uk')" id="langBtn-uk" class="px-2.5 py-1.5 rounded-lg border font-bold text-center transition bg-sky-600 border-sky-400 text-white">🇺🇦 Українська</button>
+            <button type="button" onclick="setLanguage('en')" id="langBtn-en" class="px-2.5 py-1.5 rounded-lg border font-semibold text-center transition bg-[#182436] border-[#22334a] text-slate-300">🇬🇧 English</button>
+            <button type="button" onclick="setLanguage('pl')" id="langBtn-pl" class="px-2.5 py-1.5 rounded-lg border font-semibold text-center transition bg-[#182436] border-[#22334a] text-slate-300">🇵🇱 Polski</button>
+            <button type="button" onclick="setLanguage('sv')" id="langBtn-sv" class="px-2.5 py-1.5 rounded-lg border font-semibold text-center transition bg-[#182436] border-[#22334a] text-slate-300">🇸🇪 Svenska</button>
+          </div>
+        </div>
+
+        <div class="bg-[#141e2e] p-3 rounded-xl border border-[#1f2d42] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="volumeRangeInput" class="font-semibold text-slate-300 text-[11px]" data-i18n="volume_label">Гучність сповіщень:</label>
+            <span id="volumePercentText" class="font-mono text-sky-400 font-bold">80%</span>
+          </div>
+          <input type="range" id="volumeRangeInput" min="0" max="100" value="80" oninput="handleVolumeChange(this.value)" class="w-full accent-sky-500 cursor-pointer">
+
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" onclick="toggleAudioMute()" id="muteToggleBtn" class="px-2.5 py-1 rounded bg-[#182436] hover:bg-[#202f45] text-slate-300 text-[11px] font-semibold border border-[#22334a]">
+              Звук: Увімкнено
+            </button>
+            <button type="button" onclick="testSoundAlert()" class="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold">
+              Тест сигналу 🔔
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT SWITCHER -->
+      <div class="space-y-3">
+        <h4 class="font-bold text-[11px] text-sky-400 uppercase tracking-wider flex items-center space-x-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+          <span data-i18n="account_header">Акаунт та реєстрація</span>
+        </h4>
+
+        <div class="bg-[#141e2e] p-3 rounded-xl border border-[#1f2d42] space-y-2">
+          <p class="font-semibold text-slate-300 text-[11px]">Виберіть роль для тестування:</p>
+          <div class="space-y-1.5">
+            <button type="button" onclick="switchRole('director')" class="w-full p-2 rounded-lg bg-[#182436] hover:bg-sky-950 text-left flex items-center justify-between border border-[#22334a]">
+              <div><p class="font-bold text-white">Лозовська І.М.</p><p class="text-[10px] text-slate-400">Директор (Біологія)</p></div>
+              <span class="text-[10px] bg-indigo-900 px-1.5 py-0.5 rounded text-indigo-200">Директор</span>
+            </button>
+
+            <button type="button" onclick="switchRole('class_teacher_9a')" class="w-full p-2 rounded-lg bg-[#182436] hover:bg-sky-950 text-left flex items-center justify-between border border-[#22334a]">
+              <div><p class="font-bold text-white">Волянюк В.М.</p><p class="text-[10px] text-slate-400">Кл. керівник 9-А (Інформатика)</p></div>
+              <span class="text-[10px] bg-sky-900 px-1.5 py-0.5 rounded text-sky-200">Кл. кер. 9-А</span>
+            </button>
+
+            <button type="button" onclick="switchRole('subject_teacher')" class="w-full p-2 rounded-lg bg-[#182436] hover:bg-sky-950 text-left flex items-center justify-between border border-[#22334a]">
+              <div><p class="font-bold text-white">Ухо Г.С.</p><p class="text-[10px] text-slate-400">Вчитель фізики (пише тільки директору)</p></div>
+              <span class="text-[10px] bg-amber-900 px-1.5 py-0.5 rounded text-amber-200">Предметник</span>
+            </button>
+
+            <button type="button" onclick="switchRole('student_9a')" class="w-full p-2 rounded-lg bg-[#182436] hover:bg-sky-950 text-left flex items-center justify-between border border-[#22334a]">
+              <div><p class="font-bold text-white">Андрієнко Богдан</p><p class="text-[10px] text-slate-400">Ліцеїст 9-А (пише тільки кл. керівнику)</p></div>
+              <span class="text-[10px] bg-emerald-900 px-1.5 py-0.5 rounded text-emerald-200">Учень 9-А</span>
+            </button>
+          </div>
+
+          <div id="customTeachersSwitcher" class="space-y-1.5"></div>
+
+          <button type="button" onclick="openRegistrationModal()" class="w-full mt-2 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg font-bold text-xs transition">
+            + Зареєструвати нового вчителя
+          </button>
+
+          <button type="button" onclick="openResetConfirmModal()" class="w-full py-2 bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-800/60 rounded-lg font-semibold text-xs transition">
+            ↺ Скинути тестові дані
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-[#1f2d42] text-center text-[10px] text-slate-500">
+      SchoolSafe v2.9 • ВНЛВОР м. Луцьк
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRATION OF NEW TEACHER -->
+  <div id="registerModal" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#101b2b] border border-[#27384f] rounded-3xl max-w-md w-full p-6 shadow-2xl text-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#1f2d42]">
+        <h3 class="font-bold text-base text-white">Реєстрація педагога ВНЛВОР</h3>
+        <button type="button" onclick="closeRegistrationModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form id="registerForm" onsubmit="handleRegistrationSubmit(event)" class="space-y-3">
+        <div>
+          <label for="regFullName" class="block font-semibold text-slate-300 mb-1">Прізвище, ім'я та по батькові:</label>
+          <input type="text" id="regFullName" required maxlength="100" placeholder="Наприклад: Кабанов Володимир Іванович" class="w-full px-3 py-2 bg-[#182436] border border-[#27384f] rounded-xl text-white focus:outline-none focus:border-sky-500">
+        </div>
+
+        <div>
+          <label for="regRole" class="block font-semibold text-slate-300 mb-1">Посада / Що викладає:</label>
+          <input type="text" id="regRole" required maxlength="100" placeholder="Учитель математики (Алгебра, Геометрія)" class="w-full px-3 py-2 bg-[#182436] border border-[#27384f] rounded-xl text-white focus:outline-none focus:border-sky-500">
+        </div>
+
+        <div>
+          <label for="regRoom" class="block font-semibold text-slate-300 mb-1">Кабінет:</label>
+          <input type="text" id="regRoom" maxlength="60" placeholder="Наприклад: 7 каб матем" class="w-full px-3 py-2 bg-[#182436] border border-[#27384f] rounded-xl text-white focus:outline-none focus:border-sky-500">
+        </div>
+
+        <div>
+          <label for="regClass" class="block font-semibold text-slate-300 mb-1">Закріплений клас (академічна група):</label>
+          <select id="regClass" class="w-full px-3 py-2 bg-[#182436] border border-[#27384f] rounded-xl text-white focus:outline-none focus:border-sky-500"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="regUsername" class="block font-semibold text-slate-300 mb-1">Логін:</label>
+            <input type="text" id="regUsername" required maxlength="40" placeholder="teacher_math" class="w-full px-3 py-2 bg-[#182436] border border-[#27384f] rounded-xl text-white focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label for="regPassword" class="block font-semibold text-slate-300 mb-1">Пароль:</label>
+            <input type="password" id="regPassword" required minlength="4" maxlength="64" placeholder="••••••••" class="w-full px-3 py-2 bg-[#182436] border border-[#27384f] rounded-xl text-white focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold mt-2 shadow transition">
+          Завершити реєстрацію
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MASS BROADCAST -->
+  <div id="broadcastModal" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#101b2b] border border-[#27384f] rounded-3xl max-w-md w-full p-6 shadow-2xl text-xs space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#1f2d42]">
+        <div class="flex items-center space-x-2">
+          <span class="w-7 h-7 rounded-lg bg-sky-600 flex items-center justify-center text-white font-bold">📢</span>
+          <h3 class="font-bold text-base text-white">Масове сповіщення ВНЛВОР</h3>
+        </div>
+        <button type="button" onclick="closeBroadcastModal()" class="text-slate-400 hover:text-white text-base">✕</button>
+      </div>
+
+      <p class="text-slate-300 leading-relaxed">
+        Кнопка <strong>«Сповіщення»</strong> дозволяє швидко розіслати важливе інформаційне повідомлення всім користувачам ліцею без увімкнення сирени тривоги.
+      </p>
+
+      <form onsubmit="submitBroadcast(event)" class="space-y-3">
+        <div>
+          <label for="broadcastTextInput" class="block font-semibold text-slate-300 mb-1">Текст оголошення:</label>
+          <textarea id="broadcastTextInput" rows="3" required maxlength="500" placeholder="Наприклад: Увага! Сьогодні о 13:00 навчальний збір у дворі ліцею." class="w-full px-3 py-2 bg-[#182436] border border-[#27384f] rounded-xl text-white focus:outline-none focus:border-sky-500"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl font-bold shadow transition">
+          Надіслати всім у ліцеї
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900/95 border border-[#27384f] text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 max-w-sm pointer-events-none">
+    <div id="toastIcon" class="w-5 h-5 text-emerald-400 flex-shrink-0">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <div class="text-xs">
+      <p id="toastTitle" class="font-bold">Повідомлення</p>
+      <p id="toastBody" class="text-slate-300">Дію виконано</p>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    var STORAGE_KEY = 'vnlvor_cosafe_state_v9';
+
+    var I18N = {
+      uk: {
+        system_online: 'ВНЛВОР ОНЛАЙН',
+        logged_as: 'Користувач:',
+        change_user: 'Змінити роль',
+        menu_chat: 'Чат ВНЛВОР',
+        menu_im_ok: 'Я в безпеці',
+        menu_call: 'Екстрений виклик',
+        menu_rollcall: 'Перекличка',
+        menu_map: 'Схема ВНЛВОР',
+        menu_broadcast: 'Сповіщення',
+        menu_status: 'Обстановка',
+        menu_log: 'Журнал / Звіт',
+        menu_alarm_btn: 'ТРИВОГА (Larm)',
+        menu_alarm_sub: 'Надіслати сигнал тривоги',
+        alarm_screen_title: 'Надіслати тривогу',
+        alarm_screen_desc: 'Оберіть категорію для миттєвої активації сповіщення по ліцею:',
+        alarm_banner_sub: 'ВНЛВОР: Дотримуйтесь інструкцій безпеки',
+        alarm_resolve: 'Відбій',
+        rollcall_title: '📋 ТРИВАЄ ПЕРЕКЛИЧКА ВНЛВОР',
+        rollcall_active_short: 'Триває перекличка ВНЛВОР',
+        rollcall_desc: 'Підтвердіть свій стан у системі ліцею. Натисніть відповідну кнопку:',
+        rollcall_end: 'Завершити',
+        expand_btn: 'Розгорнути',
+        btn_present: 'Я ПРИСУТНІЙ',
+        btn_absent: 'Я НЕ ПРИСУТНІЙ',
+        your_status: 'Ваш поточний статус:',
+        class_rollcall_title: 'Перекличка класу:',
+        teachers_title: 'Перекличка викладачів',
+        map_title: 'Схема кабінетів ВНЛВОР',
+        contacts_title: 'Екстрені служби та ВНЛВОР',
+        dashboard_title: 'Оперативна обстановка ВНЛВОР',
+        chat_to: 'Кому написати:',
+        chat_send: 'Надіслати',
+        settings_header: 'Налаштування',
+        language_label: 'Мова інтерфейсу (Language):',
+        volume_label: 'Гучність сповіщень:',
+        account_header: 'Акаунт та реєстрація'
+      },
+      en: {
+        system_online: 'VNLVOR ONLINE',
+        logged_as: 'User:',
+        change_user: 'Change role',
+        menu_chat: 'VNLVOR Chat',
+        menu_im_ok: "I'm OK",
+        menu_call: 'Emergency Call',
+        menu_rollcall: 'Roll Call',
+        menu_map: 'School Map',
+        menu_broadcast: 'Broadcast',
+        menu_status: 'Overview',
+        menu_log: 'Log / Report',
+        menu_alarm_btn: 'ALARM (Larm)',
+        menu_alarm_sub: 'Send alarm alert',
+        alarm_screen_title: 'Send alarm',
+        alarm_screen_desc: 'Select an incident category to immediately notify the entire school:',
+        alarm_banner_sub: 'VNLVOR: Follow safety instructions immediately',
+        alarm_resolve: 'Stand down',
+        rollcall_title: '📋 VNLVOR ROLL CALL ACTIVE',
+        rollcall_active_short: 'VNLVOR Roll Call active',
+        rollcall_desc: 'Confirm your current status in the school system:',
+        rollcall_end: 'Finish',
+        expand_btn: 'Expand',
+        btn_present: 'I AM PRESENT',
+        btn_absent: 'I AM ABSENT',
+        your_status: 'Your current status:',
+        class_rollcall_title: 'Class roll call:',
+        teachers_title: 'Staff roll call',
+        map_title: 'VNLVOR Floor Plan',
+        contacts_title: 'Emergency Contacts',
+        dashboard_title: 'Operational Overview',
+        chat_to: 'Recipient:',
+        chat_send: 'Send',
+        settings_header: 'Settings',
+        language_label: 'Interface Language:',
+        volume_label: 'Alarm Volume:',
+        account_header: 'Account & Register'
+      },
+      pl: {
+        system_online: 'WNLWOR ONLINE',
+        logged_as: 'Użytkownik:',
+        change_user: 'Zmień rolę',
+        menu_chat: 'Czat WNLWOR',
+        menu_im_ok: 'Wszystko OK',
+        menu_call: 'Alarm ratunkowy',
+        menu_rollcall: 'Sprawdzanie obecności',
+        menu_map: 'Plan liceum',
+        menu_broadcast: 'Komunikat',
+        menu_status: 'Sytuacja',
+        menu_log: 'Dziennik / Raport',
+        menu_alarm_btn: 'ALARM (Larm)',
+        menu_alarm_sub: 'Wyślij sygnał alarmowy',
+        alarm_screen_title: 'Wyślij alarm',
+        alarm_screen_desc: 'Wybierz kategorię zagrożenia, aby natychmiast powiadomić szkołę:',
+        alarm_banner_sub: 'WNLWOR: Przestrzegaj instrukcji bezpieczeństwa',
+        alarm_resolve: 'Odwołaj',
+        rollcall_title: '📋 TRWA SPRAWDZANIE OBECNOŚCI',
+        rollcall_active_short: 'Trwa sprawdzanie obecności',
+        rollcall_desc: 'Potwierdź swój status w systemie szkoły:',
+        rollcall_end: 'Zakończ',
+        expand_btn: 'Rozwiń',
+        btn_present: 'JESTEM OBECNY',
+        btn_absent: 'NIEOBECNY',
+        your_status: 'Twój aktualny status:',
+        class_rollcall_title: 'Obecność klasy:',
+        teachers_title: 'Obecność nauczycieli',
+        map_title: 'Plan sal WNLWOR',
+        contacts_title: 'Numery alarmowe',
+        dashboard_title: 'Sytuacja operacyjna',
+        chat_to: 'Odbiorca:',
+        chat_send: 'Wyślij',
+        settings_header: 'Ustawienia',
+        language_label: 'Język (Language):',
+        volume_label: 'Głośność powiadomień:',
+        account_header: 'Konto i rejestracja'
+      },
+      sv: {
+        system_online: 'VNLVOR ONLINE',
+        logged_as: 'Användare:',
+        change_user: 'Byt roll',
+        menu_chat: 'Chatt VNLVOR',
+        menu_im_ok: 'Jag är OK',
+        menu_call: 'Inkallning',
+        menu_rollcall: 'Upprop',
+        menu_map: 'Skolkarta',
+        menu_broadcast: 'Massutskick',
+        menu_status: 'Lägesbild',
+        menu_log: 'Loggnotering',
+        menu_alarm_btn: 'LARM (Alarm)',
+        menu_alarm_sub: 'Skicka larm',
+        alarm_screen_title: 'Skicka larm',
+        alarm_screen_desc: 'Välj larmkategori för att omedelbart aktivera beredskap:',
+        alarm_banner_sub: 'VNLVOR: Följ säkerhetsinstruktionerna',
+        alarm_resolve: 'Avblås',
+        rollcall_title: '📋 UPPROP PÅGÅR',
+        rollcall_active_short: 'Upprop pågår',
+        rollcall_desc: 'Bekräfta din status i skolans system:',
+        rollcall_end: 'Avsluta',
+        expand_btn: 'Visa',
+        btn_present: 'JAG ÄR HÄR',
+        btn_absent: 'INTE NÄRVARANDE',
+        your_status: 'Din aktuella status:',
+        class_rollcall_title: 'Klassupprop:',
+        teachers_title: 'Personalupprop',
+        map_title: 'Byggnadskarta',
+        contacts_title: 'Nödnummer',
+        dashboard_title: 'Lägesbild VNLVOR',
+        chat_to: 'Mottagare:',
+        chat_send: 'Skicka',
+        settings_header: 'Inställningar',
+        language_label: 'Språk (Language):',
+        volume_label: 'Larmvolym:',
+        account_header: 'Konto & registrering'
+      }
+    };
+
+    var VNLVOR_CLASSES = [
+      { id: '9-A', label: '9-А', profile: 'ІТ-профіль' },
+      { id: '9-B', label: '9-Б', profile: 'Гуманітарний профіль' },
+      { id: '10-A', label: '10-А', profile: 'Математичний профіль' },
+      { id: '10-B', label: '10-Б', profile: 'Біолого-хімічний' },
+      { id: '10-V', label: '10-В', profile: 'Суспільно-гуманітарний' },
+      { id: '11-A', label: '11-А', profile: 'Фізико-математичний' },
+      { id: '11-B', label: '11-Б', profile: 'Історико-філологічний' },
+      { id: '11-V', label: '11-В', profile: 'Природничий' }
+    ];
+
+    var CLASS_LABEL_MAP = {};
+    VNLVOR_CLASSES.forEach(function (c) {
+      CLASS_LABEL_MAP[c.id] = c.label;
+    });
+
+    var ALARM_COLOR_STYLES = {
+      red: 'bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white border-red-900',
+      orange: 'bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white border-orange-900',
+      yellow: 'bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 text-slate-950 border-amber-700',
+      green: 'bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 text-white border-emerald-900'
+    };
+
+    var INITIAL_STUDENTS = {
+      '9-A': [
+        { id: '9a_1', name: 'Андрієнко Богдан', status: 'safe', note: 'ІТ-профіль' },
+        { id: '9a_2', name: 'Бабич Ігор', status: 'safe', note: 'На місці' },
+        { id: '9a_3', name: 'Бойко Софія', status: 'safe', note: 'На місці' },
+        { id: '9a_4', name: 'Василенко Денис', status: 'safe', note: 'Пансіон' },
+        { id: '9a_5', name: 'Грищенко Анастасія', status: 'absent', note: 'Хворіє (довідка)' },
+        { id: '9a_6', name: 'Данилюк Максим', status: 'safe', note: 'На місці' }
+      ],
+      '9-B': [
+        { id: '9b_1', name: 'Власенко Олена', status: 'safe', note: 'Гуманітарний' },
+        { id: '9b_2', name: 'Гордієнко Марк', status: 'safe', note: 'На місці' },
+        { id: '9b_3', name: 'Дорошенко Віталій', status: 'safe', note: 'На місці' },
+        { id: '9b_4', name: 'Кравчук Юлія', status: 'absent', note: 'Змагання' }
+      ],
+      '10-A': [
+        { id: '10a_1', name: 'Костюк Роман', status: 'safe', note: 'Математика' },
+        { id: '10a_2', name: 'Кузьменко Ярослав', status: 'safe', note: 'На місці' },
+        { id: '10a_3', name: 'Левченко Вікторія', status: 'safe', note: 'На місці' },
+        { id: '10a_4', name: 'Мельник Олексій', status: 'safe', note: 'Пансіон' }
+      ],
+      '10-B': [
+        { id: '10b_1', name: 'Білоус Назар', status: 'safe', note: 'Лабораторія біології' },
+        { id: '10b_2', name: 'Волошин Матвій', status: 'safe', note: 'На місці' },
+        { id: '10b_3', name: 'Гончар Соломія', status: 'safe', note: 'На місці' }
+      ],
+      '10-V': [
+        { id: '10v_1', name: 'Дубовик Артур', status: 'safe', note: 'Каб. історії' },
+        { id: '10v_2', name: 'Єременко Макар', status: 'safe', note: 'Пансіон' },
+        { id: '10v_3', name: 'Захарчук Владислав', status: 'safe', note: 'На місці' }
+      ],
+      '11-A': [
+        { id: '11a_1', name: 'Іванов Артем', status: 'safe', note: 'Фізика / МАН' },
+        { id: '11a_2', name: 'Коваленко Поліна', status: 'safe', note: 'На місці' },
+        { id: '11a_3', name: 'Ковальчук Роман', status: 'safe', note: 'На місці' }
+      ],
+      '11-B': [
+        { id: '11b_1', name: 'Кривальчук Вікторія', status: 'safe', note: 'Історія України' },
+        { id: '11b_2', name: 'Степан Софія', status: 'safe', note: 'На місці' },
+        { id: '11b_3', name: 'Мороз Катерина', status: 'absent', note: 'Олімпіада' }
+      ],
+      '11-V': [
+        { id: '11v_1', name: 'Назаренко Дмитро', status: 'safe', note: 'Хімічний профіль' },
+        { id: '11v_2', name: 'Павленко Марія', status: 'safe', note: 'На місці' },
+        { id: '11v_3', name: 'Петренко Олександр', status: 'safe', note: 'На місці' }
+      ]
+    };
+
+    var INITIAL_TEACHERS = [
+      { id: 't1', name: 'Лозовська Ірина Миколаївна', role: 'Директор ліцею', subjects: 'Біологія', room: 'Каб директор', status: 'safe', note: '', class: null },
+      { id: 't2', name: 'Салій Ірина Василівна', role: 'Заступник директора з НВР', subjects: 'Мистецтво', room: 'Каб заступника директора', status: 'safe', note: '', class: null },
+      { id: 't3', name: 'Бабула Ірина Ігорівна', role: 'Заступник директора з навчальної роботи', subjects: 'Підприємництво та фінансова грамотність, Математика (Алгебра, Геометрія)', room: '7 каб матем', status: 'safe', note: '', class: null },
+      { id: 't4', name: 'Кратік Надія Вікторівна', role: 'Методист суспільно-гуманітарної МК', subjects: 'Українська мова, Українська література', room: '2 каб укр мови і літ', status: 'safe', note: '', class: null },
+      { id: 't5', name: 'Букарева Анастасія Анатоліївна', role: 'Методист МК математики і технологій', subjects: 'Алгебра, Геометрія', room: '7 каб матем', status: 'safe', note: '', class: null },
+      { id: 't6', name: 'Ставецька Людмила Анатоліївна', role: 'Методист МК природознавства', subjects: 'Географія', room: '8 каб географії', status: 'safe', note: '', class: null },
+      { id: 't7', name: 'Булюк Тетяна Миколаївна', role: 'Методист МК виховної роботи та фіз. культури', subjects: 'Педагогічна діяльність', room: 'Методичний каб', status: 'safe', note: '', class: null },
+      { id: 't8', name: 'Вовчок Ярослав Ігорович', role: 'Учитель іноземної мови', subjects: 'Іноземна мова (англійська)', room: '4 англ мови', status: 'safe', note: '', class: null },
+      { id: 't9', name: 'Євтушина Марія Василівна', role: 'Учитель історії та правознавства', subjects: 'Історія України, Всесвітня історія, БЖД, Правова освіта, Громадянська освіта', room: '9 каб іст', status: 'safe', note: '', class: null },
+      { id: 't10', name: 'Ковальчук Наталія Миколаївна', role: 'Учитель української мови та літ.', subjects: 'Українська мова, Українська література, Основи журналістики, БЖД', room: '2 каб укр мови і літ', status: 'safe', note: '', class: null },
+      { id: 't11', name: 'Мазурчук Олена Григорівна', role: 'Учитель української та зарубіжної літ.', subjects: 'Українська мова, Українська література, Зарубіжна література, БЖД', room: '12 навчальний каб', status: 'safe', note: '', class: null },
+      { id: 't12', name: 'Михайлюк Олексій Вікторович', role: 'Учитель історії та іноземної мови', subjects: 'Історія України, Всесвітня історія, Іноземна мова', room: '10 навчальний кабінет', status: 'safe', note: '', class: null },
+      { id: 't13', name: 'Чепіль Тамара Теофанівна', role: 'Учитель мистецтва та літератури', subjects: 'Мистецтво, Зарубіжна література, БЖД', room: 'Методичний каб', status: 'safe', note: '', class: null },
+      { id: 't14', name: 'Шутяк Тетяна Володимирівна', role: 'Учитель іноземної мови', subjects: 'Іноземна мова (англійська)', room: '4 англ мови', status: 'safe', note: '', class: null },
+      { id: 't15', name: 'Волянюк Вадим Миколайович', role: 'Учитель інформатики', subjects: 'Інформатика', room: '6 каб інформ', status: 'safe', note: '', class: '9-A' },
+      { id: 't16', name: 'Кабанов Володимир Іванович', role: 'Учитель математики', subjects: 'Алгебра, Геометрія', room: '7 каб матем', status: 'safe', note: '', class: null },
+      { id: 't17', name: 'Олійник Ольга Василівна', role: 'Учитель математики', subjects: 'Математика (Алгебра, Геометрія)', room: '7 каб матем', status: 'safe', note: '', class: null },
+      { id: 't18', name: 'Ухо Геннадій Степанович', role: 'Учитель фізики та астрономії', subjects: 'Фізика, Астрономія', room: '11 каб фізики', status: 'safe', note: '', class: null },
+      { id: 't19', name: 'Щегельський Тарас Сергійович', role: 'Учитель технологій та STEM', subjects: 'Геометрія, Інформатика, Інформаційні технології, Технології, STEM', room: 'Каб технологій', status: 'safe', note: '', class: null },
+      { id: 't20', name: 'Мазуренко Ірина Віталіївна', role: 'Учитель хімії', subjects: 'Хімія', room: '1 хімія', status: 'safe', note: '', class: null },
+      { id: 't21', name: 'Парасюк Яна Миколаївна', role: 'Учитель біології', subjects: 'Біологія', room: '3 біологія', status: 'safe', note: '', class: null },
+      { id: 't22', name: 'Татарин Наталія Анатоліївна', role: 'Учитель хімії', subjects: 'Хімія, Інструктажі з БЖД', room: 'Лаборантська хімії', status: 'safe', note: '', class: null },
+      { id: 't23', name: 'Ткачук Мирослава Михайлівна', role: 'Заступник директора з НВР', subjects: 'Біологія, Інтегрований курс "Здоров\'я, безпека та добробут"', room: 'Лаборантська біології', status: 'safe', note: '', class: null },
+      { id: 't24', name: 'Денисюк Микола Вікторович', role: 'Учитель захисту України', subjects: 'Захист України', room: 'Актова зала', status: 'safe', note: '', class: null },
+      { id: 't25', name: 'Повар Олег Васильович', role: 'Учитель фізичної культури', subjects: 'Фізична культура, Захист України, БЖД', room: 'Актова зала', status: 'safe', note: '', class: null },
+      { id: 't26', name: 'Слюсарук Тарас Сергійович', role: 'Учитель фізичної культури', subjects: 'Фізична культура, Інструктажі з БЖД', room: 'Актова зала', status: 'safe', note: '', class: null },
+      { id: 't27', name: 'Губська Тетяна Петрівна', role: 'Вихователь пансіону', subjects: 'Виховна робота пансіону', room: 'Інформаційно-ресурсний центр', status: 'safe', note: '', class: null },
+      { id: 't28', name: 'Осійчук Ольга Миколаївна', role: 'Вихователь пансіону', subjects: 'Виховна робота пансіону', room: 'Інформаційно-ресурсний центр', status: 'safe', note: '', class: null },
+      { id: 't29', name: 'Тарасюк Юлія Миколаївна', role: 'Соціальний педагог', subjects: 'Соціально-педагогічний супровід, БЖД', room: 'Канцелярія', status: 'safe', note: '', class: null },
+      { id: 't30', name: 'Кабанова Алла Борисівна', role: 'Педагог ВНЛВОР', subjects: 'Педагогічна підтримка', room: 'Учительська', status: 'safe', note: '', class: null },
+      { id: 't31', name: 'Ковальчук Катерина Олегівна', role: 'Педагог ВНЛВОР', subjects: 'Педагогічна підтримка', room: 'Учительська', status: 'safe', note: '', class: null },
+      { id: 't32', name: 'Лагода Оксана Петрівна', role: 'Педагог ВНЛВОР', subjects: 'Педагогічна підтримка', room: 'Учительська', status: 'safe', note: '', class: null }
+    ];
+
+    var REAL_ROOMS = [
+      { name: 'Актова зала', floor: 1, type: 'special', info: 'Загальношкільні заходи, виховна робота' },
+      { name: 'Лаборантська хімії', floor: 1, type: 'lab', info: 'Хімічні реактиви, обладнання МАН' },
+      { name: 'Лаборантська біології', floor: 1, type: 'lab', info: 'Препарати, біологічні мікроскопи' },
+      { name: '1 хімія', floor: 1, type: 'class', info: 'Кабінет хімії (Мазуренко І.В., Татарин Н.А.)' },
+      { name: '2 каб укр мови і літ', floor: 1, type: 'class', info: 'Кабінет української мови та літ. (Кратік Н.В., Ковальчук Н.М.)' },
+      { name: '3 біологія', floor: 1, type: 'class', info: 'Кабінет біології (Парасюк Я.М., Ткачук М.М.)' },
+      { name: '4 англ мови', floor: 1, type: 'class', info: 'Кабінет іноземної мови (Шутяк Т.В., Вовчок Я.І.)' },
+      { name: '12 навчальний каб', floor: 1, type: 'class', info: 'Навчальний кабінет (Мазурчук О.Г.)' },
+      { name: 'Методичний каб', floor: 1, type: 'office', info: 'Методичний кабінет ліцею (Чепіль Т.Т., Булюк Т.М.)' },
+      { name: 'Інформаційно-ресурсний центр', floor: 1, type: 'special', info: 'ІРЦ ВНЛВОР, медіапростір' },
+      { name: 'Каб технологій', floor: 1, type: 'class', info: 'Кабінет технологій та STEM (Щегельський Т.С.)' },
+      { name: '10 навчальний кабінет', floor: 2, type: 'class', info: 'Навчальний кабінет (Михайлюк О.В.)' },
+      { name: '11 каб фізики', floor: 2, type: 'class', info: 'Кабінет фізики та астрономії (Ухо Г.С.)' },
+      { name: '9 каб іст', floor: 2, type: 'class', info: 'Кабінет історії та правознавства (Євтушина М.В.)' },
+      { name: 'Канцелярія', floor: 2, type: 'office', info: 'Діловодство та приймальня ліцею (Тарасюк Ю.М.)' },
+      { name: '8 каб географії', floor: 2, type: 'class', info: 'Кабінет географії (Ставецька Л.А.)' },
+      { name: '7 каб матем', floor: 2, type: 'class', info: 'Кабінет математики (Бабула І.І., Букарева А.А., Кабанов В.І., Олійник О.В.)' },
+      { name: 'Каб директор', floor: 2, type: 'office', info: 'Кабінет директора ВНЛВОР (Лозовська Ірина Миколаївна)' },
+      { name: 'Каб заступника директора', floor: 2, type: 'office', info: 'Кабінет заступника директора (Салій Ірина Василівна)' },
+      { name: '6 каб інформ', floor: 2, type: 'class', info: 'Кабінет інформатики (Волянюк В.М.)' },
+      { name: 'Учительська', floor: 2, type: 'office', info: 'Учительська кімната педагогічного колективу' }
+    ];
+
+    var INITIAL_CHAT = [
+      { id: 'm1', ts: 1700000001000, fromId: 't1', fromName: 'Лозовська І.М. (Директор)', toId: 't15', toName: 'Волянюк В.М.', time: '12:35', text: 'Вадиме Миколайовичу, перевірте готовність 9-А класу до переклички.' },
+      { id: 'm2', ts: 1700000002000, fromId: 't15', fromName: 'Волянюк В.М. (Кл. кер. 9-А)', toId: 't1', toName: 'Лозовська І.М.', time: '12:37', text: 'Ірино Миколаївно, 9-А клас у повному складі, всі ознайомлені з алгоритмом.' },
+      { id: 'm3', ts: 1700000003000, fromId: 't18', fromName: 'Ухо Г.С. (Фізика)', toId: 't1', toName: 'Лозовська І.М.', time: '12:40', text: 'У 11 кабінеті фізики все спокійно, заняття триває.' },
+      { id: 'm4', ts: 1700000004000, fromId: 't15', fromName: 'Волянюк В.М. (Кл. кер. 9-А)', toId: '9a_1', toName: 'Андрієнко Богдан', time: '12:42', text: 'Богдане, підтвердь свій статус у додатку.' }
+    ];
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escapeHtml(value) {
+      var str = (value === null || value === undefined) ? '' : String(value);
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toggleElClass(id, className, force) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (force) el.classList.add(className);
+      else el.classList.remove(className);
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function downloadTextFile(filename, content) {
+      var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function getDefaultState() {
+      return {
+        lang: 'uk',
+        volume: 80,
+        soundMuted: false,
+        currentView: 'home',
+        currentClass: '9-A',
+        currentFloor: 1,
+        currentUser: {
+          id: 't1',
+          name: 'Лозовська Ірина Миколаївна',
+          roleType: 'director',
+          roleLabel: 'Директор ВНЛВОР (Біологія)',
+          class: null
+        },
+        alarmActive: false,
+        alarmTitle: '',
+        alarmColor: 'red',
+        alarmStartTime: null,
+        rollCallActive: true,
+        rollCallTarget: 'Усі групи',
+        rollCallCollapsed: false,
+        pendingAbsentTarget: null,
+        lastChatReadAt: {},
+        students: deepClone(INITIAL_STUDENTS),
+        teachers: deepClone(INITIAL_TEACHERS),
+        rooms: deepClone(REAL_ROOMS),
+        chat: deepClone(INITIAL_CHAT)
+      };
+    }
+
+    var state = getDefaultState();
+
+    function getPermissions(roleType) {
+      var role = roleType || state.currentUser.roleType;
+      return {
+        canTriggerAlarm: role === 'director' || role === 'class_teacher',
+        canResolveAlarm: role === 'director',
+        canBroadcast: role === 'director',
+        canViewDashboard: role === 'director',
+        canManageTeachersRollCall: role === 'director',
+        canManageClassRollCall: role === 'director' || role === 'class_teacher',
+        canExportLog: role === 'director' || role === 'class_teacher'
+      };
+    }
+
+    function loadState() {
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        var p = JSON.parse(saved);
+        if (p.lang && I18N[p.lang]) state.lang = p.lang;
+        if (typeof p.volume === 'number') state.volume = Math.max(0, Math.min(100, p.volume));
+        if (typeof p.soundMuted === 'boolean') state.soundMuted = p.soundMuted;
+        if (p.students && typeof p.students === 'object') state.students = p.students;
+        if (Array.isArray(p.teachers) && p.teachers.length) state.teachers = p.teachers;
+        if (Array.isArray(p.chat)) state.chat = p.chat;
+        if (p.currentUser && p.currentUser.id) state.currentUser = p.currentUser;
+        if (typeof p.alarmActive === 'boolean') state.alarmActive = p.alarmActive;
+        if (typeof p.alarmTitle === 'string') state.alarmTitle = p.alarmTitle;
+        if (typeof p.alarmColor === 'string') state.alarmColor = p.alarmColor;
+        if (typeof p.alarmStartTime === 'number' || p.alarmStartTime === null) state.alarmStartTime = p.alarmStartTime;
+        if (typeof p.rollCallActive === 'boolean') state.rollCallActive = p.rollCallActive;
+        if (typeof p.rollCallTarget === 'string') state.rollCallTarget = p.rollCallTarget;
+        if (typeof p.rollCallCollapsed === 'boolean') state.rollCallCollapsed = p.rollCallCollapsed;
+        if (p.lastChatReadAt && typeof p.lastChatReadAt === 'object') state.lastChatReadAt = p.lastChatReadAt;
+      } catch (err) {
+        console.warn('Не вдалося завантажити стан:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          volume: state.volume,
+          soundMuted: state.soundMuted,
+          students: state.students,
+          teachers: state.teachers,
+          chat: state.chat,
+          currentUser: state.currentUser,
+          alarmActive: state.alarmActive,
+          alarmTitle: state.alarmTitle,
+          alarmColor: state.alarmColor,
+          alarmStartTime: state.alarmStartTime,
+          rollCallActive: state.rollCallActive,
+          rollCallTarget: state.rollCallTarget,
+          rollCallCollapsed: state.rollCallCollapsed,
+          lastChatReadAt: state.lastChatReadAt
+        }));
+      } catch (err) {
+        console.warn('Не вдалося зберегти стан:', err);
+      }
+    }
+
+    // AUDIO ENGINE
+    var audioCtx = null;
+    var sirenOsc = null;
+    var sirenGain = null;
+    var sirenInterval = null;
+    var alarmTimerInterval = null;
+    var toastTimeoutId = null;
+
+    function getAudioVolume() {
+      if (state.soundMuted) return 0;
+      return (state.volume / 100) * 0.25;
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        audioCtx = new AudioCtor();
+      }
+      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    }
+
+    function playSiren() {
+      if (state.soundMuted || state.volume === 0) return;
+      try {
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        stopSiren();
+
+        sirenOsc = ctx.createOscillator();
+        sirenGain = ctx.createGain();
+        sirenOsc.type = 'sawtooth';
+        sirenGain.gain.setValueAtTime(getAudioVolume(), ctx.currentTime);
+
+        sirenOsc.connect(sirenGain);
+        sirenGain.connect(ctx.destination);
+        sirenOsc.start();
+
+        var toggle = false;
+        sirenInterval = setInterval(function () {
+          if (!sirenOsc || !audioCtx) return;
+          var freq = toggle ? 500 : 880;
+          sirenOsc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.12);
+          toggle = !toggle;
+        }, 500);
+      } catch (err) {
+        console.warn('Помилка сирени:', err);
+      }
+    }
+
+    function stopSiren() {
+      if (sirenInterval) {
+        clearInterval(sirenInterval);
+        sirenInterval = null;
+      }
+      if (sirenOsc) {
+        try {
+          sirenOsc.stop();
+          sirenOsc.disconnect();
+        } catch (err) {}
+        sirenOsc = null;
+      }
+      if (sirenGain) {
+        try {
+          sirenGain.disconnect();
+        } catch (err) {}
+        sirenGain = null;
+      }
+    }
+
+    function syncAudioUI() {
+      var range = document.getElementById('volumeRangeInput');
+      var pct = document.getElementById('volumePercentText');
+      var muteBtn = document.getElementById('muteToggleBtn');
+
+      if (range) range.value = state.volume;
+      if (pct) pct.textContent = state.volume + '%';
+      toggleElClass('headerSoundOn', 'hidden', state.soundMuted);
+      toggleElClass('headerSoundOff', 'hidden', !state.soundMuted);
+      if (muteBtn) muteBtn.textContent = state.soundMuted ? 'Звук: Вимкнено' : 'Звук: Увімкнено';
+    }
+
+    function handleVolumeChange(val) {
+      state.volume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      syncAudioUI();
+      if (sirenGain && audioCtx) {
+        sirenGain.gain.setTargetAtTime(getAudioVolume(), audioCtx.currentTime, 0.05);
+      } else if (state.alarmActive && !state.soundMuted && state.volume > 0) {
+        playSiren();
+      }
+      saveState();
+    }
+
+    function toggleAudioMute() {
+      state.soundMuted = !state.soundMuted;
+      syncAudioUI();
+
+      if (state.soundMuted) {
+        stopSiren();
+        showToast('Звук вимкнено', 'Сповіщення в беззвучному режимі');
+      } else {
+        if (state.alarmActive && state.volume > 0) playSiren();
+        showToast('Звук увімкнено', 'Гучність: ' + state.volume + '%');
+      }
+      saveState();
+    }
+
+    function testSoundAlert() {
+      if (state.soundMuted || state.volume === 0) {
+        showToast('Звук вимкнено', 'Спочатку увімкніть звук та виставте гучність.');
+        return;
+      }
+      try {
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        gain.gain.setValueAtTime(getAudioVolume(), ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(function () {
+          try {
+            osc.stop();
+            osc.disconnect();
+            gain.disconnect();
+          } catch (err) {}
+        }, 350);
+        showToast('Тест звуку', 'Гучність: ' + state.volume + '%');
+      } catch (err) {
+        console.warn('Помилка тесту звуку:', err);
+      }
+    }
+
+    function renderStaticClassControls() {
+      var pillsContainer = document.getElementById('classSelectorPillsContainer');
+      if (pillsContainer) {
+        var frag1 = document.createDocumentFragment();
+        VNLVOR_CLASSES.forEach(function (cls) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'classTab-' + cls.id;
+          btn.setAttribute('data-class-id', cls.id);
+          btn.className = 'class-pill px-3 py-1.5 rounded-lg bg-[#182436] text-slate-300 hover:bg-[#202f45] font-semibold whitespace-nowrap';
+          btn.textContent = cls.label;
+          frag1.appendChild(btn);
+        });
+        pillsContainer.innerHTML = '';
+        pillsContainer.appendChild(frag1);
+      }
+
+      var dirGrid = document.getElementById('directorClassButtonsGrid');
+      if (dirGrid) {
+        var frag2 = document.createDocumentFragment();
+        VNLVOR_CLASSES.forEach(function (cls) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-director-class', cls.id);
+          btn.className = 'p-2.5 rounded-xl bg-[#111c2c] hover:bg-sky-600 border border-[#27384f] text-center font-bold text-white transition active:scale-95';
+          btn.textContent = cls.label;
+          frag2.appendChild(btn);
+        });
+        dirGrid.innerHTML = '';
+        dirGrid.appendChild(frag2);
+      }
+
+      var regSelect = document.getElementById('regClass');
+      if (regSelect) {
+        var frag3 = document.createDocumentFragment();
+        VNLVOR_CLASSES.forEach(function (cls) {
+          var opt = document.createElement('option');
+          opt.value = cls.id;
+          opt.textContent = cls.label + ' клас (' + cls.profile + ')';
+          frag3.appendChild(opt);
+        });
+        var noneOpt = document.createElement('option');
+        noneOpt.value = 'none';
+        noneOpt.textContent = 'Без класного керівництва (Предметник)';
+        frag3.appendChild(noneOpt);
+        regSelect.innerHTML = '';
+        regSelect.appendChild(frag3);
+      }
+    }
+
+    function findCurrentUserRecord() {
+      var user = state.currentUser;
+      if (user.roleType === 'student') {
+        var list = state.students[user.class] || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === user.id) return list[i];
+        }
+        return null;
+      }
+      for (var j = 0; j < state.teachers.length; j++) {
+        if (state.teachers[j].id === user.id) return state.teachers[j];
+      }
+      return null;
+    }
+
+    function syncCurrentUserStatusUI() {
+      var record = findCurrentUserRecord();
+      var statusText = document.getElementById('myStatusText');
+      var collapsedBadge = document.getElementById('collapsedStatusBadge');
+      var imOkSub = document.getElementById('imOkSubLabel');
+      var imOkBtn = document.getElementById('menuBtn-im_ok');
+      var imOkDot = document.getElementById('imOkStatusDot');
+
+      var status = record ? record.status : 'pending';
+      var note = (record && record.note) ? record.note : '';
+
+      if (status === 'safe') {
+        if (statusText) {
+          statusText.textContent = '✓ Я в безпеці (Підтверджено)';
+          statusText.className = 'text-emerald-300 font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40';
+        }
+        if (collapsedBadge) {
+          collapsedBadge.textContent = '• ✓ Підтверджено';
+          collapsedBadge.className = 'text-emerald-400 font-semibold';
+        }
+        if (imOkSub) imOkSub.textContent = '✓ Підтверджено';
+        if (imOkBtn) {
+          imOkBtn.classList.add('ring-2');
+          imOkBtn.classList.add('ring-emerald-400');
+        }
+        if (imOkDot) imOkDot.className = 'absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+      } else if (status === 'absent') {
+        if (statusText) {
+          statusText.textContent = note ? ('Не присутній (' + note + ')') : 'Не присутній';
+          statusText.className = 'text-rose-400 font-bold';
+        }
+        if (collapsedBadge) {
+          collapsedBadge.textContent = '• Не присутній';
+          collapsedBadge.className = 'text-rose-400 font-semibold';
+        }
+        if (imOkSub) imOkSub.textContent = 'Відмічено відсутність';
+        if (imOkBtn) {
+          imOkBtn.classList.remove('ring-2');
+          imOkBtn.classList.remove('ring-emerald-400');
+        }
+        if (imOkDot) imOkDot.className = 'hidden';
+      } else {
+        if (statusText) {
+          statusText.textContent = 'Очікує підтвердження';
+          statusText.className = 'text-amber-300 font-bold';
+        }
+        if (collapsedBadge) {
+          collapsedBadge.textContent = '• Очікує відповіді';
+          collapsedBadge.className = 'text-amber-300 font-semibold';
+        }
+        if (imOkSub) imOkSub.textContent = 'Натисніть для OK';
+        if (imOkBtn) {
+          imOkBtn.classList.remove('ring-2');
+          imOkBtn.classList.remove('ring-emerald-400');
+        }
+        if (imOkDot) imOkDot.className = 'absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+      }
+    }
+
+    function syncRollCallBannerUI() {
+      var targetBadge = document.getElementById('rollCallTargetBadge');
+      var perms = getPermissions();
+
+      if (targetBadge) targetBadge.textContent = state.rollCallTarget || 'Усі групи';
+      toggleElClass('endRollCallBtn', 'hidden', !perms.canManageClassRollCall);
+
+      if (!state.rollCallActive) {
+        toggleElClass('liveRollCallBanner', 'hidden', true);
+        toggleElClass('collapsedRollCallBar', 'hidden', true);
+        return;
+      }
+
+      toggleElClass('liveRollCallBanner', 'hidden', state.rollCallCollapsed);
+      toggleElClass('collapsedRollCallBar', 'hidden', !state.rollCallCollapsed);
+    }
+
+    function setRollCallCollapsed(collapsed) {
+      state.rollCallCollapsed = collapsed;
+      saveState();
+      syncRollCallBannerUI();
+    }
+
+    function endRollCall() {
+      if (!getPermissions().canManageClassRollCall) return;
+      state.rollCallActive = false;
+      state.rollCallCollapsed = false;
+      saveState();
+      syncRollCallBannerUI();
+      showToast('Перекличку завершено', 'Банер переклички приховано.');
+    }
+
+    function updateRoleUI() {
+      var perms = getPermissions();
+      var role = state.currentUser.roleType;
+      var isRestricted = role === 'student' || role === 'subject_teacher';
+
+      toggleElClass('homeMenuGrid', 'grid-cols-2', isRestricted);
+      toggleElClass('homeMenuGrid', 'grid-cols-3', !isRestricted);
+
+      toggleElClass('menuBtn-rollcall', 'hidden', !perms.canManageClassRollCall);
+      toggleElClass('menuBtn-log', 'hidden', !perms.canExportLog);
+      toggleElClass('menuBtn-broadcast', 'hidden', !perms.canBroadcast);
+      toggleElClass('menuBtn-dashboard', 'hidden', !perms.canViewDashboard);
+      toggleElClass('menuBtn-alarm', 'hidden', !perms.canTriggerAlarm);
+      toggleElClass('resolveAlarmBtn', 'hidden', !perms.canResolveAlarm);
+      toggleElClass('menuBtn-im_ok', 'col-span-2', role === 'director');
+      toggleElClass('classSelectorPillsContainer', 'hidden', role === 'class_teacher');
+    }
+
+    function navigateTo(viewId) {
+      var perms = getPermissions();
+      if (viewId === 'alarm' && !perms.canTriggerAlarm) {
+        showToast('Доступ обмежено', 'Подавати сигнал тривоги можуть лише керівництво та класні керівники.');
+        viewId = 'home';
+      }
+      if (viewId === 'teachers' && !perms.canManageTeachersRollCall) viewId = 'home';
+      if (viewId === 'students' && !perms.canManageClassRollCall) viewId = 'home';
+      if (viewId === 'dashboard' && !perms.canViewDashboard) viewId = 'home';
+
+      var panels = document.querySelectorAll('.view-panel');
+      for (var i = 0; i < panels.length; i++) {
+        panels[i].classList.add('hidden');
+      }
+      var target = document.getElementById('view-' + viewId);
+      if (target) target.classList.remove('hidden');
+
+      state.currentView = viewId;
+      toggleElClass('navBackBtn', 'hidden', viewId === 'home');
+      toggleElClass('homeStatusBadge', 'hidden', viewId !== 'home');
+
+      if (viewId === 'students') renderStudentsView();
+      if (viewId === 'teachers') renderTeachersView();
+      if (viewId === 'chat') {
+        markChatAsRead();
+        renderChatView();
+      }
+      if (viewId === 'map') renderMapView();
+      if (viewId === 'dashboard') renderDashboardView();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleRollCallClick() {
+      var role = state.currentUser.roleType;
+      if (role === 'director') {
+        toggleElClass('directorRollCallModal', 'hidden', false);
+      } else if (role === 'class_teacher') {
+        var myClass = state.currentUser.class || '9-A';
+        selectClassTab(myClass);
+        navigateTo('students');
+        showToast('Перекличка класу', 'Відкрито журнал ' + (CLASS_LABEL_MAP[myClass] || myClass) + ' класу.');
+      }
+    }
+
+    function closeDirectorRollCallModal() {
+      toggleElClass('directorRollCallModal', 'hidden', true);
+    }
+
+    function directorSelectTeachersRollCall() {
+      closeDirectorRollCallModal();
+      navigateTo('teachers');
+    }
+
+    function directorLaunchClassRollCall(cls) {
+      closeDirectorRollCallModal();
+      selectClassTab(cls);
+      navigateTo('students');
+    }
+
+    function startClassRollCall() {
+      if (!getPermissions().canManageClassRollCall) return;
+      var cls = state.currentClass;
+      var list = state.students[cls] || [];
+      list.forEach(function (s) {
+        if (s.status !== 'absent') {
+          s.status = 'pending';
+          s.note = 'Очікує підтвердження переклички';
+        }
+      });
+
+      var clsLabel = CLASS_LABEL_MAP[cls] || cls;
+      state.rollCallActive = true;
+      state.rollCallTarget = 'Клас ' + clsLabel;
+      state.rollCallCollapsed = false;
+
+      pushChatMessage({
+        fromId: state.currentUser.id,
+        fromName: state.currentUser.name + ' (' + state.currentUser.roleLabel + ')',
+        toId: 'all_class_students',
+        audience: 'all_class_students',
+        targetClass: cls,
+        text: '📋 Розпочато перекличку ' + clsLabel + ' класу. Будь ласка, підтвердіть свою присутність у додатку!'
+      });
+
+      saveState();
+      renderStudentsView();
+      syncCurrentUserStatusUI();
+      syncRollCallBannerUI();
+      updateChatBadge();
+      showToast('Перекличку запущено', 'Учням ' + clsLabel + ' класу надіслано запит на підтвердження.');
+    }
+
+    function markAllCurrentClassSafe() {
+      if (!getPermissions().canManageClassRollCall) return;
+      var list = state.students[state.currentClass] || [];
+      list.forEach(function (s) {
+        if (s.status !== 'absent') {
+          s.status = 'safe';
+          s.note = 'Підтверджено присутність';
+        }
+      });
+      saveState();
+      renderStudentsView();
+      syncCurrentUserStatusUI();
+      showToast('Усі присутні', 'Присутні ліцеїсти ' + (CLASS_LABEL_MAP[state.currentClass] || state.currentClass) + ' класу відмічені як «Присутній».');
+    }
+
+    function launchTeachersRollCall() {
+      if (!getPermissions().canManageTeachersRollCall) return;
+      state.teachers.forEach(function (t) {
+        if (t.status !== 'absent') {
+          t.status = 'pending';
+          t.note = 'Очікує підтвердження';
+        }
+      });
+
+      state.rollCallActive = true;
+      state.rollCallTarget = 'Викладачі ВНЛВОР';
+      state.rollCallCollapsed = false;
+
+      pushChatMessage({
+        fromId: state.currentUser.id,
+        fromName: state.currentUser.name + ' (' + state.currentUser.roleLabel + ')',
+        toId: 'all_teachers',
+        audience: 'all_teachers',
+        text: '📋 УВАГА ВСІМ ВИКЛАДАЧАМ ВНЛВОР: Дирекцією розпочато контрольну перекличку педагогічного колективу. Підтвердіть присутність!'
+      });
+
+      saveState();
+      renderTeachersView();
+      syncCurrentUserStatusUI();
+      syncRollCallBannerUI();
+      updateChatBadge();
+      showToast('Перекличку викладачів запущено', 'Усі активні педагоги переведені в режим очікування підтвердження.');
+    }
+
+    function markAllTeachersSafe() {
+      if (!getPermissions().canManageTeachersRollCall) return;
+      state.teachers.forEach(function (t) {
+        if (t.status !== 'absent') {
+          t.status = 'safe';
+          t.note = 'Присутній';
+        }
+      });
+      saveState();
+      renderTeachersView();
+      syncCurrentUserStatusUI();
+      showToast('Педагогічний колектив', 'Усі не-відсутні викладачі відмічені як присутні.');
+    }
+
+    function handleUserSelfAttendance(isPresent) {
+      if (!isPresent) return;
+      var record = findCurrentUserRecord();
+      if (record) {
+        record.status = 'safe';
+        record.note = 'Підтверджено особисто';
+      }
+      saveState();
+      syncCurrentUserStatusUI();
+      if (state.currentView === 'students') renderStudentsView();
+      if (state.currentView === 'teachers') renderTeachersView();
+      if (state.currentView === 'dashboard') renderDashboardView();
+      showToast('Я в безпеці', 'Ваш безпечний статус успішно збережено в системі!');
+    }
+
+    function openAbsentReasonModal(target) {
+      state.pendingAbsentTarget = target || { kind: 'self' };
+      toggleElClass('absentReasonModal', 'hidden', false);
+    }
+
+    function closeAbsentReasonModal() {
+      toggleElClass('absentReasonModal', 'hidden', true);
+      state.pendingAbsentTarget = null;
+    }
+
+    function confirmAbsentWithReason(reason) {
+      var target = state.pendingAbsentTarget || { kind: 'self' };
+
+      if (target.kind === 'student') {
+        var list = state.students[target.cls] || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === target.id) {
+            list[i].status = 'absent';
+            list[i].note = reason;
+            showToast(list[i].name, 'Відсутній: ' + reason);
+            break;
+          }
+        }
+      } else if (target.kind === 'teacher') {
+        for (var j = 0; j < state.teachers.length; j++) {
+          if (state.teachers[j].id === target.id) {
+            state.teachers[j].status = 'absent';
+            state.teachers[j].note = reason;
+            showToast(state.teachers[j].name, 'Відсутній: ' + reason);
+            break;
+          }
+        }
+      } else {
+        var record = findCurrentUserRecord();
+        if (record) {
+          record.status = 'absent';
+          record.note = reason;
+        }
+        showToast('Не присутній', 'Причина: ' + reason + '. Статус оновлено.');
+      }
+
+      saveState();
+      syncCurrentUserStatusUI();
+      if (state.currentView === 'students') renderStudentsView();
+      if (state.currentView === 'teachers') renderTeachersView();
+      if (state.currentView === 'dashboard') renderDashboardView();
+      closeAbsentReasonModal();
+    }
+
+    function selectClassTab(classId) {
+      if (state.currentUser.roleType === 'class_teacher' && state.currentUser.class) {
+        classId = state.currentUser.class;
+      }
+      if (!state.students[classId]) classId = VNLVOR_CLASSES[0].id;
+      state.currentClass = classId;
+
+      var header = document.getElementById('currentClassHeader');
+      if (header) header.textContent = CLASS_LABEL_MAP[classId] || classId;
+
+      var pills = document.querySelectorAll('.class-pill');
+      for (var i = 0; i < pills.length; i++) {
+        var isActive = pills[i].getAttribute('data-class-id') === classId;
+        pills[i].className = isActive
+          ? 'class-pill px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold whitespace-nowrap'
+          : 'class-pill px-3 py-1.5 rounded-lg bg-[#182436] text-slate-300 hover:bg-[#202f45] font-semibold whitespace-nowrap';
+      }
+
+      if (state.currentView === 'students') renderStudentsView();
+    }
+
+    function renderStudentsView() {
+      var list = state.students[state.currentClass] || [];
+      var container = document.getElementById('studentsListContainer');
+      if (!container) return;
+
+      var frag = document.createDocumentFragment();
+      var safe = 0, absent = 0, pending = 0;
+
+      list.forEach(function (student, idx) {
+        if (student.status === 'safe') safe++;
+        else if (student.status === 'absent') absent++;
+        else pending++;
+
+        var div = document.createElement('div');
+        div.className = 'p-3 flex items-center justify-between gap-2 hover:bg-[#182436]/50 transition';
+
+        var badgeClass = 'bg-emerald-950 text-emerald-400';
+        var badgeLabel = 'Присутній';
+        if (student.status === 'absent') {
+          badgeClass = 'bg-rose-950 text-rose-300';
+          badgeLabel = 'Не присутній';
+        } else if (student.status !== 'safe') {
+          badgeClass = 'bg-amber-950 text-amber-300';
+          badgeLabel = 'Очікує';
+        }
+
+        div.innerHTML =
+          '<div class="min-w-0">' +
+            '<p class="font-bold text-slate-100 truncate">' + (idx + 1) + '. ' + escapeHtml(student.name) + '</p>' +
+            '<p class="text-[10px] text-slate-400 truncate">' + escapeHtml(student.note || 'Без примітки') + '</p>' +
+          '</div>' +
+          '<div class="flex items-center space-x-1.5 flex-shrink-0">' +
+            '<span class="px-2 py-0.5 rounded font-semibold text-[10px] ' + badgeClass + '">' + badgeLabel + '</span>' +
+            '<div class="flex rounded-lg overflow-hidden border border-[#27384f] text-[10px] select-none">' +
+              '<button type="button" data-action="student-present" data-student-id="' + escapeHtml(student.id) + '" class="px-2.5 py-1 bg-[#182436] hover:bg-emerald-900 text-emerald-300 font-bold">Присутній</button>' +
+              '<button type="button" data-action="student-absent" data-student-id="' + escapeHtml(student.id) + '" class="px-2.5 py-1 bg-[#182436] hover:bg-rose-900 text-rose-300 font-bold">Не присутній</button>' +
+            '</div>' +
+          '</div>';
+        frag.appendChild(div);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(frag);
+
+      document.getElementById('classCountSafe').textContent = safe;
+      document.getElementById('classCountAbsent').textContent = absent;
+      document.getElementById('classCountPending').textContent = pending;
+    }
+
+    function setStudentPresence(cls, studentId, isPresent) {
+      var list = state.students[cls] || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === studentId) {
+          list[i].status = isPresent ? 'safe' : 'absent';
+          if (isPresent) list[i].note = 'Присутній на занятті';
+          saveState();
+          renderStudentsView();
+          syncCurrentUserStatusUI();
+          showToast(list[i].name, isPresent ? 'Позначено: Присутній' : 'Позначено: Не присутній');
+          return;
+        }
+      }
+    }
+
+    function renderTeachersView() {
+      var container = document.getElementById('teachersListContainer');
+      if (!container) return;
+
+      var frag = document.createDocumentFragment();
+      var safe = 0, absent = 0, pending = 0;
+
+      state.teachers.forEach(function (t) {
+        if (t.status === 'safe') safe++;
+        else if (t.status === 'absent') absent++;
+        else pending++;
+
+        var badgeClass = 'bg-emerald-950 text-emerald-400';
+        var badgeLabel = 'Присутній';
+        if (t.status === 'absent') {
+          badgeClass = 'bg-rose-950 text-rose-300';
+          badgeLabel = 'Не присутній';
+        } else if (t.status !== 'safe') {
+          badgeClass = 'bg-amber-950 text-amber-300';
+          badgeLabel = 'Очікує';
+        }
+
+        var classSuffix = t.class ? (' • Кл. кер. ' + escapeHtml(CLASS_LABEL_MAP[t.class] || t.class)) : '';
+        var noteHtml = t.note ? ('<p class="text-[10px] text-amber-300 mt-0.5">📝 ' + escapeHtml(t.note) + '</p>') : '';
+
+        var div = document.createElement('div');
+        div.className = 'p-3 bg-[#141e2e] rounded-2xl border border-[#1f2d42] flex flex-col sm:flex-row sm:items-center justify-between text-xs hover:border-slate-500 transition gap-2';
+        div.innerHTML =
+          '<div>' +
+            '<p class="font-bold text-white text-sm">' + escapeHtml(t.name) + '</p>' +
+            '<p class="text-[11px] text-slate-300 font-medium">' + escapeHtml(t.role) + classSuffix + '</p>' +
+            '<p class="text-[10px] text-sky-400 mt-0.5">📚 <strong>Викладає:</strong> ' + escapeHtml(t.subjects || '—') + '</p>' +
+            '<p class="text-[10px] text-slate-400">🚪 <strong>Кабінет:</strong> ' + escapeHtml(t.room || '—') + '</p>' +
+            noteHtml +
+          '</div>' +
+          '<div class="flex items-center space-x-2 self-end sm:self-auto flex-shrink-0">' +
+            '<span class="px-2.5 py-1 rounded font-semibold text-[10px] ' + badgeClass + '">' + badgeLabel + '</span>' +
+            '<div class="flex rounded-lg overflow-hidden border border-[#27384f] text-[10px] select-none">' +
+              '<button type="button" data-action="teacher-present" data-teacher-id="' + escapeHtml(t.id) + '" class="px-2 py-1 bg-[#182436] hover:bg-emerald-900 text-emerald-300 font-bold">Присутній</button>' +
+              '<button type="button" data-action="teacher-absent" data-teacher-id="' + escapeHtml(t.id) + '" class="px-2 py-1 bg-[#182436] hover:bg-rose-900 text-rose-300 font-bold">Не присутній</button>' +
+            '</div>' +
+          '</div>';
+        frag.appendChild(div);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(frag);
+
+      document.getElementById('teachersSubtitleCount').textContent = state.teachers.length;
+      document.getElementById('teachersSafeCount').textContent = safe;
+      document.getElementById('teachersAbsentCount').textContent = absent;
+      document.getElementById('teachersPendingCount').textContent = pending;
+    }
+
+    function setTeacherPresence(teacherId, isPresent) {
+      for (var i = 0; i < state.teachers.length; i++) {
+        if (state.teachers[i].id === teacherId) {
+          state.teachers[i].status = isPresent ? 'safe' : 'absent';
+          if (isPresent) state.teachers[i].note = 'Присутній';
+          saveState();
+          renderTeachersView();
+          syncCurrentUserStatusUI();
+          showToast(state.teachers[i].name, isPresent ? 'Позначено: Присутній' : 'Позначено: Не присутній');
+          return;
+        }
+      }
+    }
+
+    function renderDashboardView() {
+      var totalStudents = 0;
+      var safeStudents = 0;
+      var grid = document.getElementById('dashClassesGrid');
+      var frag = document.createDocumentFragment();
+
+      VNLVOR_CLASSES.forEach(function (cls) {
+        var list = state.students[cls.id] || [];
+        var safeCount = list.filter(function (s) { return s.status === 'safe'; }).length;
+        totalStudents += list.length;
+        safeStudents += safeCount;
+
+        var card = document.createElement('div');
+        card.className = 'p-2 rounded-lg bg-[#182436] flex justify-between items-center';
+        var colorClass = safeCount === list.length ? 'text-emerald-400' : 'text-amber-300';
+        card.innerHTML = '<span>' + escapeHtml(cls.label) + ':</span> <span class="font-bold ' + colorClass + '">' + safeCount + ' / ' + list.length + ' OK</span>';
+        frag.appendChild(card);
+      });
+
+      if (grid) {
+        grid.innerHTML = '';
+        grid.appendChild(frag);
+      }
+
+      var safePct = totalStudents ? Math.round((safeStudents / totalStudents) * 100) : 0;
+      var totalTeachers = state.teachers.length;
+      var safeTeachers = state.teachers.filter(function (t) { return t.status === 'safe'; }).length;
+
+      document.getElementById('dashTotalStudents').textContent = totalStudents;
+      document.getElementById('dashStudentsSafePct').textContent = safePct + '% у безпеці (' + safeStudents + ' із ' + totalStudents + ')';
+      document.getElementById('dashTotalTeachers').textContent = totalTeachers;
+      document.getElementById('dashTeachersSafe').textContent = safeTeachers + ' на зв\'язку';
+    }
+
+    function findClassTeacherFor(classId) {
+      for (var i = 0; i < state.teachers.length; i++) {
+        if (state.teachers[i].class === classId) return state.teachers[i];
+      }
+      for (var j = 0; j < state.teachers.length; j++) {
+        if (state.teachers[j].id === 't15') return state.teachers[j];
+      }
+      return state.teachers[0];
+    }
+
+    function pushChatMessage(payload) {
+      var msg = Object.assign({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ts: Date.now(),
+        time: formatTimeNow()
+      }, payload);
+      state.chat.push(msg);
+    }
+
+    function isMessageRelevantToCurrentUser(msg) {
+      var myId = state.currentUser.id;
+      var roleType = state.currentUser.roleType;
+      var myCls = state.currentUser.class;
+      if (msg.toId === 'system_all') return true;
+      if (msg.audience === 'all_teachers') {
+        return roleType === 'director' || roleType === 'class_teacher' || roleType === 'subject_teacher';
+      }
+      if (msg.audience === 'all_class_students') {
+        return msg.fromId === myId || (roleType === 'student' && msg.targetClass === myCls);
+      }
+      return msg.fromId === myId || msg.toId === myId;
+    }
+
+    function updateChatBadge() {
+      var badge = document.getElementById('chatUnreadBadge');
+      if (!badge) return;
+      var myId = state.currentUser.id;
+      var lastRead = state.lastChatReadAt[myId] || 0;
+      var unread = state.chat.filter(function (msg) {
+        return msg.fromId !== myId && (msg.ts || 0) > lastRead && isMessageRelevantToCurrentUser(msg);
+      }).length;
+
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      toggleElClass('chatUnreadBadge', 'hidden', unread === 0);
+    }
+
+    function markChatAsRead() {
+      state.lastChatReadAt[state.currentUser.id] = Date.now();
+      saveState();
+      updateChatBadge();
+    }
+
+    function updateChatRecipientSelector() {
+      var select = document.getElementById('chatRecipientSelect');
+      var badge = document.getElementById('chatRuleBadge');
+      var permText = document.getElementById('chatRolePermissionsText');
+      if (!select) return;
+
+      var prevValue = select.value;
+      var role = state.currentUser.roleType;
+      select.innerHTML = '';
+
+      if (role === 'director') {
+        permText.textContent = 'Приватні повідомлення: Всім вчителям або окремо';
+        badge.textContent = 'Директор';
+        var teacherOpts = state.teachers
+          .filter(function (t) { return t.id !== state.currentUser.id; })
+          .map(function (t) {
+            return '<option value="' + escapeHtml(t.id) + '">👤 ' + escapeHtml(t.name) + ' (' + escapeHtml(t.room || '—') + ')</option>';
+          })
+          .join('');
+        select.innerHTML =
+          '<option value="all_teachers">📢 Надіслати всім вчителям</option>' +
+          '<optgroup label="Особисто вчителю">' + teacherOpts + '</optgroup>';
+        select.disabled = false;
+      } else if (role === 'class_teacher') {
+        var myCls = state.currentUser.class || '9-A';
+        var clsLabel = CLASS_LABEL_MAP[myCls] || myCls;
+        var myStudents = state.students[myCls] || [];
+        var studentOpts = myStudents.map(function (s) {
+          return '<option value="' + escapeHtml(s.id) + '">👤 ' + escapeHtml(s.name) + ' (' + escapeHtml(clsLabel) + ')</option>';
+        }).join('');
+        permText.textContent = 'Особистий чат: Директор або учні ' + clsLabel;
+        badge.textContent = 'Кл. кер. ' + clsLabel;
+        select.innerHTML =
+          '<option value="t1">👩‍💼 Директору (Лозовська І.М.)</option>' +
+          '<option value="all_my_students">📢 Всім учням ' + escapeHtml(clsLabel) + '</option>' +
+          '<optgroup label="Особисто учню (' + escapeHtml(clsLabel) + ' клас)">' + studentOpts + '</optgroup>';
+        select.disabled = false;
+      } else if (role === 'subject_teacher') {
+        permText.textContent = 'Особистий чат: ТІЛЬКИ директору';
+        badge.textContent = '🔒 Тільки директору';
+        select.innerHTML = '<option value="t1">👩‍💼 Особисто директору (Лозовська І.М.)</option>';
+        select.disabled = true;
+      } else {
+        var stCls = state.currentUser.class || '9-A';
+        var stClsLabel = CLASS_LABEL_MAP[stCls] || stCls;
+        var teacher = findClassTeacherFor(stCls);
+        permText.textContent = 'Особистий чат: ТІЛЬКИ класному керівникові (' + stClsLabel + ')';
+        badge.textContent = '🔒 Тільки кл. керівнику';
+        select.innerHTML = '<option value="' + escapeHtml(teacher.id) + '">👨‍🏫 Класному керівникові (' + escapeHtml(teacher.name) + ', ' + escapeHtml(stClsLabel) + ')</option>';
+        select.disabled = true;
+      }
+
+      if (prevValue) {
+        for (var i = 0; i < select.options.length; i++) {
+          if (select.options[i].value === prevValue) {
+            select.value = prevValue;
+            break;
+          }
+        }
+      }
+    }
+
+    function renderChatView() {
+      var container = document.getElementById('chatMessages');
+      var select = document.getElementById('chatRecipientSelect');
+      if (!container || !select) return;
+      if (!select.options.length) updateChatRecipientSelector();
+
+      var myId = state.currentUser.id;
+      var roleType = state.currentUser.roleType;
+      var myCls = state.currentUser.class;
+      var peerId = select.value;
+
+      var visibleMsgs = state.chat.filter(function (msg) {
+        if (msg.toId === 'system_all') return true;
+        if (peerId === 'all_teachers') return msg.audience === 'all_teachers';
+        if (peerId === 'all_my_students') return msg.audience === 'all_class_students' && msg.targetClass === myCls;
+        if (peerId === 't1' && msg.audience === 'all_teachers' && (roleType === 'class_teacher' || roleType === 'subject_teacher')) return true;
+        if (roleType === 'student' && msg.audience === 'all_class_students' && msg.targetClass === myCls) return true;
+        return (msg.fromId === myId && msg.toId === peerId) || (msg.fromId === peerId && msg.toId === myId);
+      });
+
+      if (visibleMsgs.length === 0) {
+        container.innerHTML = '<div class="text-center text-slate-500 py-10">Немає повідомлень у цьому діалозі. Напишіть перше повідомлення!</div>';
+        return;
+      }
+
+      var frag = document.createDocumentFragment();
+      visibleMsgs.forEach(function (msg) {
+        var isMe = msg.fromId === myId;
+        var isSystem = msg.toId === 'system_all';
+        var broadcastTag = msg.audience ? ' • 📢 Розсилка' : '';
+        var div = document.createElement('div');
+
+        if (isSystem) {
+          div.className = 'p-2.5 rounded-xl bg-red-950/60 border border-red-700/60 space-y-1';
+          div.innerHTML =
+            '<div class="flex items-center justify-between text-[10px] text-red-300 font-bold gap-2">' +
+              '<span>' + escapeHtml(msg.fromName) + '</span>' +
+              '<span>' + escapeHtml(msg.time) + '</span>' +
+            '</div>' +
+            '<p class="text-red-100 whitespace-pre-wrap break-words">' + escapeHtml(msg.text) + '</p>';
+        } else {
+          div.className = 'flex flex-col ' + (isMe ? 'items-end' : 'items-start');
+          var bubbleCls = isMe ? 'bg-sky-700 text-white rounded-br-none' : 'bg-[#141e2e] border border-[#1f2d42] text-slate-100 rounded-bl-none';
+          var headCls = isMe ? 'text-sky-200' : 'text-sky-400';
+          div.innerHTML =
+            '<div class="max-w-[85%] p-2.5 rounded-2xl space-y-1 ' + bubbleCls + '">' +
+              '<div class="flex items-center justify-between gap-3 text-[10px] ' + headCls + ' font-semibold">' +
+                '<span>' + (isMe ? 'Ви' : escapeHtml(msg.fromName)) + broadcastTag + '</span>' +
+                '<span class="opacity-75">' + escapeHtml(msg.time) + '</span>' +
+              '</div>' +
+              '<p class="leading-relaxed whitespace-pre-wrap break-words">' + escapeHtml(msg.text) + '</p>' +
+            '</div>';
+        }
+        frag.appendChild(div);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(frag);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleSendChat(e) {
+      e.preventDefault();
+      var input = document.getElementById('chatInput');
+      var val = input.value.trim();
+      if (!val) return;
+
+      var select = document.getElementById('chatRecipientSelect');
+      var targetId = select.value;
+      var selectedOpt = select.options[select.selectedIndex];
+      var targetLabel = selectedOpt ? selectedOpt.text : '';
+      var myId = state.currentUser.id;
+      var myName = state.currentUser.name;
+      var myCls = state.currentUser.class;
+
+      if (targetId === 'all_teachers') {
+        pushChatMessage({
+          fromId: myId,
+          fromName: myName,
+          toId: 'all_teachers',
+          audience: 'all_teachers',
+          text: val
+        });
+        showToast('Надіслано всім вчителям', 'Повідомлення доступне всім ' + Math.max(0, state.teachers.length - 1) + ' викладачам.');
+      } else if (targetId === 'all_my_students') {
+        var cls = myCls || '9-A';
+        pushChatMessage({
+          fromId: myId,
+          fromName: myName,
+          toId: 'all_class_students',
+          audience: 'all_class_students',
+          targetClass: cls,
+          text: val
+        });
+        showToast('Надіслано учням ' + (CLASS_LABEL_MAP[cls] || cls), 'Повідомлення доставлено всім учням класу.');
+      } else {
+        pushChatMessage({
+          fromId: myId,
+          fromName: myName,
+          toId: targetId,
+          toName: targetLabel,
+          text: val
+        });
+        showToast('Особисте повідомлення', 'Надіслано: ' + targetLabel);
+      }
+
+      input.value = '';
+      markChatAsRead();
+      renderChatView();
+    }
+
+    function changeFloor(floorNum) {
+      state.currentFloor = floorNum;
+      document.getElementById('currentFloorDescription').textContent = floorNum + ' поверх корпусу ВНЛВОР';
+      document.getElementById('mapFloor1').className = floorNum === 1
+        ? 'px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold transition'
+        : 'px-3 py-1.5 rounded-xl bg-[#182436] text-slate-300 transition';
+      document.getElementById('mapFloor2').className = floorNum === 2
+        ? 'px-3 py-1.5 rounded-xl bg-sky-600 text-white font-bold transition'
+        : 'px-3 py-1.5 rounded-xl bg-[#182436] text-slate-300 transition';
+      renderMapView();
+    }
+
+    function renderMapView() {
+      var container = document.getElementById('mapRoomsGrid');
+      if (!container) return;
+      var list = state.rooms.filter(function (r) { return r.floor === state.currentFloor; });
+      var frag = document.createDocumentFragment();
+
+      list.forEach(function (r, idx) {
+        var tagColor = 'bg-slate-800 text-slate-300';
+        if (r.type === 'lab') tagColor = 'bg-purple-950 text-purple-300 border border-purple-800';
+        if (r.type === 'office') tagColor = 'bg-amber-950 text-amber-300 border border-amber-800';
+        if (r.type === 'special') tagColor = 'bg-indigo-950 text-indigo-300 border border-indigo-800';
+
+        var div = document.createElement('div');
+        div.setAttribute('data-room-index', String(idx));
+        div.className = 'p-3 rounded-2xl bg-[#141e2e] border border-[#1f2d42] text-xs cursor-pointer hover:border-sky-500 hover:bg-[#182436] transition flex flex-col justify-between';
+        div.innerHTML =
+          '<div>' +
+            '<div class="flex items-start justify-between gap-1 mb-1.5">' +
+              '<span class="font-bold text-white text-xs leading-tight">' + escapeHtml(r.name) + '</span>' +
+              '<span class="w-2 h-2 rounded-full bg-emerald-500 mt-0.5 flex-shrink-0"></span>' +
+            '</div>' +
+            '<p class="text-[10px] text-slate-400 line-clamp-2 leading-relaxed">' + escapeHtml(r.info) + '</p>' +
+          '</div>' +
+          '<div class="mt-2 pt-1 border-t border-[#1f2d42] flex items-center justify-between text-[9px]">' +
+            '<span class="px-1.5 py-0.5 rounded ' + tagColor + '">' + r.floor + ' поверх</span>' +
+            '<span class="text-emerald-400 font-semibold">В безпеці</span>' +
+          '</div>';
+        frag.appendChild(div);
+      });
+
+      container.innerHTML = '';
+      container.appendChild(frag);
+    }
+
+    function updateAlarmTimerDisplay() {
+      if (!state.alarmActive || !state.alarmStartTime) return;
+      var diff = Math.max(0, Math.floor((Date.now() - state.alarmStartTime) / 1000));
+      var mins = String(Math.floor(diff / 60)).padStart(2, '0');
+      var secs = String(diff % 60).padStart(2, '0');
+      var el = document.getElementById('alarmDuration');
+      if (el) el.textContent = mins + ':' + secs;
+    }
+
+    function startAlarmTimer() {
+      stopAlarmTimer();
+      updateAlarmTimerDisplay();
+      alarmTimerInterval = setInterval(updateAlarmTimerDisplay, 1000);
+    }
+
+    function stopAlarmTimer() {
+      if (alarmTimerInterval) {
+        clearInterval(alarmTimerInterval);
+        alarmTimerInterval = null;
+      }
+    }
+
+    function syncAlarmUI() {
+      var banner = document.getElementById('activeAlarmBanner');
+      var titleEl = document.getElementById('alarmBannerTitle');
+      if (!banner) return;
+
+      if (!state.alarmActive) {
+        banner.classList.add('hidden');
+        stopAlarmTimer();
+        return;
+      }
+
+      var colorClasses = ALARM_COLOR_STYLES[state.alarmColor] || ALARM_COLOR_STYLES.red;
+      banner.className = 'shadow-xl border-b-2 pulse-alarm ' + colorClasses;
+      if (titleEl) titleEl.textContent = '🚨 ТРИВОГА: ' + state.alarmTitle.toUpperCase();
+      toggleElClass('resolveAlarmBtn', 'hidden', !getPermissions().canResolveAlarm);
+      startAlarmTimer();
+    }
+
+    function triggerSpecificAlarm(typeKey, defaultTitle, color) {
+      if (!getPermissions().canTriggerAlarm) {
+        showToast('Доступ обмежено', 'У вас немає прав для оголошення тривоги.');
+        return;
+      }
+      state.alarmActive = true;
+      state.alarmTitle = defaultTitle;
+      state.alarmColor = color || 'red';
+      state.alarmStartTime = Date.now();
+
+      pushChatMessage({
+        fromId: state.currentUser.id,
+        fromName: 'СИСТЕМА ВНЛВОР (' + state.currentUser.name + ')',
+        toId: 'system_all',
+        text: '🚨 АКТИВОВАНО СИГНАЛ: ' + defaultTitle + '! Всім викладачам та учням ВНЛВОР негайно вжити заходи безпеки.'
+      });
+
+      saveState();
+      syncAlarmUI();
+      updateChatBadge();
+      playSiren();
+      showToast('СИГНАЛ ТРИВОГИ ВНЛВОР', 'Оголошено: ' + defaultTitle);
+      navigateTo('home');
+    }
+
+    function resolveAlarm() {
+      if (!getPermissions().canResolveAlarm) {
+        showToast('Доступ обмежено', 'Оголосити відбій тривоги може лише директор.');
+        return;
+      }
+      state.alarmActive = false;
+      state.alarmStartTime = null;
+      stopSiren();
+      stopAlarmTimer();
+
+      pushChatMessage({
+        fromId: state.currentUser.id,
+        fromName: state.currentUser.name + ' (' + state.currentUser.roleLabel + ')',
+        toId: 'system_all',
+        text: '✅ ВІДБІЙ ТРИВОГИ: Небезпека минула. Відновлення навчального процесу у ВНЛВОР.'
+      });
+
+      saveState();
+      syncAlarmUI();
+      updateChatBadge();
+      showToast('Відбій тривоги', 'Систему ВНЛВОР повернуто в штатний режим.');
+    }
+
+    function openDrawerMenu() {
+      toggleElClass('drawerBackdrop', 'hidden', false);
+      toggleElClass('drawerMenu', 'translate-x-full', false);
+      toggleElClass('drawerMenu', 'pointer-events-none', false);
+    }
+
+    function closeDrawerMenu() {
+      toggleElClass('drawerBackdrop', 'hidden', true);
+      toggleElClass('drawerMenu', 'translate-x-full', true);
+      toggleElClass('drawerMenu', 'pointer-events-none', true);
+    }
+
+    function setLanguage(langKey, silent) {
+      if (!I18N[langKey]) return;
+      state.lang = langKey;
+      saveState();
+
+      ['uk', 'en', 'pl', 'sv'].forEach(function (k) {
+        var btn = document.getElementById('langBtn-' + k);
+        if (!btn) return;
+        btn.className = k === langKey
+          ? 'px-2.5 py-1.5 rounded-lg border font-bold text-center transition bg-sky-600 border-sky-400 text-white'
+          : 'px-2.5 py-1.5 rounded-lg border font-semibold text-center transition bg-[#182436] border-[#22334a] text-slate-300';
+      });
+
+      var dict = I18N[langKey];
+      var nodes = document.querySelectorAll('[data-i18n]');
+      for (var i = 0; i < nodes.length; i++) {
+        var key = nodes[i].getAttribute('data-i18n');
+        if (dict[key]) nodes[i].textContent = dict[key];
+      }
+
+      if (!silent) showToast('Мову змінено', 'Вибрано: ' + langKey.toUpperCase());
+    }
+
+    function renderCustomTeachersSwitcher() {
+      var container = document.getElementById('customTeachersSwitcher');
+      if (!container) return;
+      var customTeachers = state.teachers.filter(function (t) { return t.isCustom; });
+      if (!customTeachers.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      var frag = document.createDocumentFragment();
+      customTeachers.forEach(function (t) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-custom-teacher-id', t.id);
+        btn.className = 'w-full p-2 rounded-lg bg-[#182436] hover:bg-sky-950 text-left flex items-center justify-between border border-sky-500/40';
+        var tag = t.class ? ('Кл. кер. ' + (CLASS_LABEL_MAP[t.class] || t.class)) : 'Предметник';
+        btn.innerHTML =
+          '<div class="min-w-0 pr-2">' +
+            '<p class="font-bold text-white truncate">' + escapeHtml(t.name) + '</p>' +
+            '<p class="text-[10px] text-slate-400 truncate">' + escapeHtml(t.role) + '</p>' +
+          '</div>' +
+          '<span class="text-[10px] bg-sky-900 px-1.5 py-0.5 rounded text-sky-200 flex-shrink-0">' + escapeHtml(tag) + '</span>';
+        frag.appendChild(btn);
+      });
+      container.innerHTML = '';
+      container.appendChild(frag);
+    }
+
+    function applyCurrentUserChange(showNotification) {
+      var label = document.getElementById('homeUserLabel');
+      if (label) label.textContent = state.currentUser.name + ' (' + state.currentUser.roleLabel + ')';
+      if (state.currentUser.class) selectClassTab(state.currentUser.class);
+      saveState();
+      updateRoleUI();
+      updateChatRecipientSelector();
+      syncCurrentUserStatusUI();
+      syncRollCallBannerUI();
+      syncAlarmUI();
+      updateChatBadge();
+      navigateTo('home');
+      if (showNotification) {
+        showToast('Роль активовано', 'Ви увійшли як: ' + state.currentUser.name);
+      }
+    }
+
+    function switchRole(roleKey) {
+      if (roleKey === 'director') {
+        state.currentUser = {
+          id: 't1',
+          name: 'Лозовська Ірина Миколаївна',
+          roleType: 'director',
+          roleLabel: 'Директор ВНЛВОР (Біологія)',
+          class: null
+        };
+      } else if (roleKey === 'class_teacher_9a') {
+        state.currentUser = {
+          id: 't15',
+          name: 'Волянюк Вадим Миколайович',
+          roleType: 'class_teacher',
+          roleLabel: 'Кл. керівник 9-А (Інформатика)',
+          class: '9-A'
+        };
+      } else if (roleKey === 'subject_teacher') {
+        state.currentUser = {
+          id: 't18',
+          name: 'Ухо Геннадій Степанович',
+          roleType: 'subject_teacher',
+          roleLabel: 'Учитель фізики (Предметник)',
+          class: null
+        };
+      } else if (roleKey === 'student_9a') {
+        state.currentUser = {
+          id: '9a_1',
+          name: 'Андрієнко Богдан',
+          roleType: 'student',
+          roleLabel: 'Ліцеїст 9-А',
+          class: '9-A'
+        };
+      } else {
+        var custom = null;
+        for (var i = 0; i < state.teachers.length; i++) {
+          if (state.teachers[i].id === roleKey) {
+            custom = state.teachers[i];
+            break;
+          }
+        }
+        if (!custom) return;
+        state.currentUser = {
+          id: custom.id,
+          name: custom.name,
+          roleType: custom.class ? 'class_teacher' : 'subject_teacher',
+          roleLabel: custom.role,
+          class: custom.class || null
+        };
+      }
+
+      closeDrawerMenu();
+      applyCurrentUserChange(true);
+    }
+
+    function openRegistrationModal() {
+      closeDrawerMenu();
+      toggleElClass('registerModal', 'hidden', false);
+    }
+
+    function closeRegistrationModal() {
+      toggleElClass('registerModal', 'hidden', true);
+    }
+
+    function openResetConfirmModal() {
+      closeDrawerMenu();
+      toggleElClass('resetConfirmModal', 'hidden', false);
+    }
+
+    function closeResetConfirmModal() {
+      toggleElClass('resetConfirmModal', 'hidden', true);
+    }
+
+    function confirmResetAppData() {
+      stopSiren();
+      stopAlarmTimer();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {}
+      state = getDefaultState();
+      closeResetConfirmModal();
+      renderCustomTeachersSwitcher();
+      syncAudioUI();
+      setLanguage(state.lang, true);
+      applyCurrentUserChange(false);
+      showToast('Дані скинуто', 'Усі налаштування та статуси повернуто до початкових.');
+    }
+
+    function handleRegistrationSubmit(e) {
+      e.preventDefault();
+      var name = document.getElementById('regFullName').value.trim();
+      var role = document.getElementById('regRole').value.trim();
+      var room = document.getElementById('regRoom').value.trim() || 'Учительська';
+      var cls = document.getElementById('regClass').value;
+      var username = document.getElementById('regUsername').value.trim().toLowerCase();
+      var password = document.getElementById('regPassword').value;
+
+      if (!name || !role || !username || password.length < 4) {
+        showToast('Помилка реєстрації', 'Заповніть усі обов’язкові поля (пароль від 4 символів).');
+        return;
+      }
+
+      var exists = state.teachers.some(function (t) {
+        return t.username && t.username === username;
+      });
+      if (exists) {
+        showToast('Логін зайнятий', 'Оберіть інший логін для нового викладача.');
+        return;
+      }
+
+      var assignedClass = cls !== 'none' ? cls : null;
+      var newTeacherId = 't_custom_' + Date.now();
+
+      if (assignedClass) {
+        state.teachers.forEach(function (t) {
+          if (t.class === assignedClass) t.class = null;
+        });
+      }
+
+      state.teachers.push({
+        id: newTeacherId,
+        name: name,
+        role: role,
+        subjects: role,
+        room: room,
+        status: 'safe',
+        note: 'Новий педагог',
+        class: assignedClass,
+        username: username,
+        isCustom: true
+      });
+
+      state.currentUser = {
+        id: newTeacherId,
+        name: name,
+        roleType: assignedClass ? 'class_teacher' : 'subject_teacher',
+        roleLabel: role,
+        class: assignedClass
+      };
+
+      e.target.reset();
+      closeRegistrationModal();
+      renderCustomTeachersSwitcher();
+      applyCurrentUserChange(false);
+      showToast('Реєстрація успішна', 'Педагога ' + name + ' додано до реєстру ВНЛВОР!');
+    }
+
+    function sendBroadcastPrompt() {
+      if (!getPermissions().canBroadcast) {
+        showToast('Доступ обмежено', 'Масові сповіщення може надсилати лише директор.');
+        return;
+      }
+      toggleElClass('broadcastModal', 'hidden', false);
+    }
+
+    function closeBroadcastModal() {
+      toggleElClass('broadcastModal', 'hidden', true);
+    }
+
+    function submitBroadcast(e) {
+      e.preventDefault();
+      if (!getPermissions().canBroadcast) return;
+      var input = document.getElementById('broadcastTextInput');
+      var text = input.value.trim();
+      if (!text) return;
+
+      pushChatMessage({
+        fromId: state.currentUser.id,
+        fromName: '📢 Масове сповіщення (' + state.currentUser.name + ')',
+        toId: 'system_all',
+        text: text
+      });
+
+      input.value = '';
+      saveState();
+      updateChatBadge();
+      closeBroadcastModal();
+      showToast('Сповіщення розіслано', 'Повідомлення доставлено всім користувачам ВНЛВОР.');
+    }
+
+    function exportAuditReport() {
+      if (!getPermissions().canExportLog) {
+        showToast('Доступ обмежено', 'Експорт звітів доступний лише директору та класним керівникам.');
+        return;
+      }
+
+      var nowStr = new Date().toLocaleString('uk-UA');
+
+      if (state.currentUser.roleType === 'class_teacher') {
+        var myCls = state.currentUser.class || '9-A';
+        var clsLabel = CLASS_LABEL_MAP[myCls] || myCls;
+        var list = state.students[myCls] || [];
+        var lines = list.map(function (s, i) {
+          if (s.status === 'safe') return (i + 1) + '. ' + s.name + ' — присутній';
+          if (s.status === 'absent') return (i + 1) + '. ' + s.name + ' — не присутній' + (s.note ? ' (' + s.note + ')' : '');
+          return (i + 1) + '. ' + s.name + ' — очікує підтвердження';
+        }).join('\n');
+
+        var classText =
+          'ЗВІТ ПРИСУТНОСТІ УЧНІВ (' + clsLabel + ' КЛАС ВНЛВОР)\n' +
+          'Дата: ' + nowStr + '\n' +
+          'Класний керівник: ' + state.currentUser.name + '\n\n' +
+          lines;
+
+        downloadTextFile('VNLVOR_' + myCls + '_Attendance_' + Date.now() + '.txt', classText);
+        showToast('Звіт ' + clsLabel + ' класу', 'Завантажено список присутності вашого класу.');
+        return;
+      }
+
+      var classesSummary = VNLVOR_CLASSES.map(function (cls) {
+        var stList = state.students[cls.id] || [];
+        var safe = stList.filter(function (s) { return s.status === 'safe'; }).length;
+        var absent = stList.filter(function (s) { return s.status === 'absent'; }).length;
+        var pending = stList.length - safe - absent;
+        return '- ' + cls.label + ': присутні ' + safe + '/' + stList.length + ', відсутні ' + absent + ', очікують ' + pending;
+      }).join('\n');
+
+      var safeTeachers = state.teachers.filter(function (t) { return t.status === 'safe'; }).length;
+      var absentTeachers = state.teachers.filter(function (t) { return t.status === 'absent'; }).length;
+      var pendingTeachers = state.teachers.length - safeTeachers - absentTeachers;
+
+      var fullText =
+        'ЗВІТ БЕЗПЕКИ ВНЛВОР (Штаб ЦЗ)\n' +
+        'Дата: ' + nowStr + '\n' +
+        'Заклад: Волинський науковий ліцей Волинської обласної ради (м. Луцьк, вул. Селищна, 2-в)\n' +
+        'Сформував(ла): ' + state.currentUser.name + ' (' + state.currentUser.roleLabel + ')\n\n' +
+        'Стан академічних груп (8 класів):\n' + classesSummary + '\n\n' +
+        'Педагогічний колектив (' + state.teachers.length + ' осіб):\n' +
+        '- Присутні: ' + safeTeachers + '\n' +
+        '- Не присутні: ' + absentTeachers + '\n' +
+        '- Очікують відповіді: ' + pendingTeachers;
+
+      downloadTextFile('VNLVOR_Report_' + Date.now() + '.txt', fullText);
+      showToast('Звіт завантажено', 'Файл збережено на вашому пристрої.');
+    }
+
+    function showToast(title, body) {
+      var toast = document.getElementById('toastNotification');
+      var titleEl = document.getElementById('toastTitle');
+      var bodyEl = document.getElementById('toastBody');
+      if (!toast) return;
+      if (titleEl) titleEl.textContent = title;
+      if (bodyEl) bodyEl.textContent = body;
+      toast.classList.remove('translate-y-24');
+      toast.classList.remove('opacity-0');
+
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(function () {
+        toast.classList.add('translate-y-24');
+        toast.classList.add('opacity-0');
+        toastTimeoutId = null;
+      }, 3500);
+    }
+
+    var eventsBound = false;
+    function bindGlobalEvents() {
+      if (eventsBound) return;
+      eventsBound = true;
+
+      var pills = document.getElementById('classSelectorPillsContainer');
+      if (pills) {
+        pills.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-class-id]');
+          if (btn) selectClassTab(btn.getAttribute('data-class-id'));
+        });
+      }
+
+      var dirGrid = document.getElementById('directorClassButtonsGrid');
+      if (dirGrid) {
+        dirGrid.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-director-class]');
+          if (btn) directorLaunchClassRollCall(btn.getAttribute('data-director-class'));
+        });
+      }
+
+      var studentsList = document.getElementById('studentsListContainer');
+      if (studentsList) {
+        studentsList.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-action');
+          var studentId = btn.getAttribute('data-student-id');
+          if (action === 'student-present') {
+            setStudentPresence(state.currentClass, studentId, true);
+          } else if (action === 'student-absent') {
+            openAbsentReasonModal({ kind: 'student', id: studentId, cls: state.currentClass });
+          }
+        });
+      }
+
+      var teachersList = document.getElementById('teachersListContainer');
+      if (teachersList) {
+        teachersList.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          var action = btn.getAttribute('data-action');
+          var teacherId = btn.getAttribute('data-teacher-id');
+          if (action === 'teacher-present') {
+            setTeacherPresence(teacherId, true);
+          } else if (action === 'teacher-absent') {
+            openAbsentReasonModal({ kind: 'teacher', id: teacherId });
+          }
+        });
+      }
+
+      var reasonsList = document.getElementById('absentReasonsList');
+      if (reasonsList) {
+        reasonsList.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-reason]');
+          if (btn) confirmAbsentWithReason(btn.getAttribute('data-reason'));
+        });
+      }
+
+      var roomsGrid = document.getElementById('mapRoomsGrid');
+      if (roomsGrid) {
+        roomsGrid.addEventListener('click', function (e) {
+          var card = e.target.closest('[data-room-index]');
+          if (!card) return;
+          var list = state.rooms.filter(function (r) { return r.floor === state.currentFloor; });
+          var room = list[Number(card.getAttribute('data-room-index'))];
+          if (room) showToast(room.name, room.info);
+        });
+      }
+
+      var customSwitcher = document.getElementById('customTeachersSwitcher');
+      if (customSwitcher) {
+        customSwitcher.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-custom-teacher-id]');
+          if (btn) switchRole(btn.getAttribute('data-custom-teacher-id'));
+        });
+      }
+
+      var modals = document.querySelectorAll('[data-modal-backdrop]');
+      for (var i = 0; i < modals.length; i++) {
+        modals[i].addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        closeAbsentReasonModal();
+        closeDirectorRollCallModal();
+        closeRegistrationModal();
+        closeBroadcastModal();
+        closeResetConfirmModal();
+        closeDrawerMenu();
+      });
+    }
+
+    function initApp() {
+      loadState();
+      renderStaticClassControls();
+      bindGlobalEvents();
+      renderCustomTeachersSwitcher();
+      syncAudioUI();
+      setLanguage(state.lang, true);
+      var label = document.getElementById('homeUserLabel');
+      if (label) label.textContent = state.currentUser.name + ' (' + state.currentUser.roleLabel + ')';
+      selectClassTab(state.currentUser.class || state.currentClass);
+      updateRoleUI();
+      updateChatRecipientSelector();
+      syncCurrentUserStatusUI();
+      syncRollCallBannerUI();
+      syncAlarmUI();
+      updateChatBadge();
+      renderMapView();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
